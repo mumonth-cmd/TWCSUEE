@@ -31,6 +31,7 @@ export const PoseEstimation: React.FC<PoseEstimationProps> = ({
   const isActiveRef = useRef(isActive);
   // Latest landmarks snapshot — written by render loop, read by API interval
   const latestLandmarksRef = useRef<Array<{ x: number; y: number; z: number }> | null>(null);
+  const smoothedLandmarksRef = useRef<Array<{ x: number; y: number; z: number; visibility: number }> | null>(null);
   const pendingRequestRef = useRef<boolean>(false);
   const onAnglesUpdateRef = useRef(onAnglesUpdate);
 
@@ -114,12 +115,27 @@ export const PoseEstimation: React.FC<PoseEstimationProps> = ({
       const results = landmarkerRef.current.detectForVideo(video, startTimeMs);
 
       if (results.landmarks && results.landmarks.length > 0) {
+        const raw = results.landmarks[0];
+        const ALPHA = 0.4; // 0=最平滑, 1=無平滑
+
+        // EMA 平滑：第一幀直接採用，之後混合新舊座標
+        if (!smoothedLandmarksRef.current || smoothedLandmarksRef.current.length !== raw.length) {
+          smoothedLandmarksRef.current = raw.map(({ x, y, z, visibility }) => ({ x, y, z, visibility: visibility ?? 1 }));
+        } else {
+          for (let i = 0; i < raw.length; i++) {
+            smoothedLandmarksRef.current[i].x = ALPHA * raw[i].x + (1 - ALPHA) * smoothedLandmarksRef.current[i].x;
+            smoothedLandmarksRef.current[i].y = ALPHA * raw[i].y + (1 - ALPHA) * smoothedLandmarksRef.current[i].y;
+            smoothedLandmarksRef.current[i].z = ALPHA * raw[i].z + (1 - ALPHA) * smoothedLandmarksRef.current[i].z;
+            smoothedLandmarksRef.current[i].visibility = raw[i].visibility ?? 1;
+          }
+        }
+
+        const lm = smoothedLandmarksRef.current;
         const drawingUtils = new DrawingUtils(ctx);
-        const lm = results.landmarks[0];
 
         // Draw skeleton
         drawingUtils.drawConnectors(lm, PoseLandmarker.POSE_CONNECTIONS, {
-          color: '#ffffff',
+          color: '#fde68a',
           lineWidth: 4,
         });
 
@@ -129,16 +145,17 @@ export const PoseEstimation: React.FC<PoseEstimationProps> = ({
           const y = landmark.y * canvas.height;
           ctx.beginPath();
           ctx.arc(x, y, 6, 0, 2 * Math.PI);
-          ctx.fillStyle = '#ff0000';
+          ctx.fillStyle = '#f97316';
           ctx.fill();
           ctx.lineWidth = 2;
-          ctx.strokeStyle = '#ffffff';
+          ctx.strokeStyle = '#fde68a';
           ctx.stroke();
         }
 
-        // Store latest landmarks snapshot for the API interval to pick up
+        // Store smoothed landmarks for the API interval
         latestLandmarksRef.current = lm.map(({ x, y, z }) => ({ x, y, z }));
       } else {
+        smoothedLandmarksRef.current = null;
         latestLandmarksRef.current = null;
       }
 
@@ -215,16 +232,16 @@ export const PoseEstimation: React.FC<PoseEstimationProps> = ({
   }, []);
 
   return (
-    <div className="relative w-full h-full bg-zinc-950 rounded-2xl overflow-hidden flex items-center justify-center border border-zinc-800 shadow-2xl">
+    <div className="relative w-full h-full bg-stone-950 rounded-2xl overflow-hidden flex items-center justify-center border border-stone-800 shadow-2xl">
       {isModelLoading && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/90 backdrop-blur-sm z-20">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-stone-950/90 backdrop-blur-sm z-20">
           <Loader2 className="w-12 h-12 text-white animate-spin mb-4" />
-          <p className="text-zinc-300 font-medium tracking-wide">載入 AI 姿態辨識模型中...</p>
+          <p className="text-stone-300 font-medium tracking-wide">載入 AI 姿態辨識模型中...</p>
         </div>
       )}
 
       {!isActive && !isModelLoading && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-900 z-10 text-zinc-500">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-stone-900 z-10 text-stone-500">
           <CameraOff className="w-16 h-16 mb-4 opacity-50" />
           <p className="font-medium text-lg text-white">鏡頭已關閉</p>
           <p className="text-sm mt-2 max-w-sm text-center">點擊「開始追蹤」按鈕以啟動單人姿態偵測。</p>
