@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotionTrack — 使用者設定</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #2c2c2c;
+      background: #fafaf9;
+      min-height: 100vh;
+    }
+
+    /* ── Top Bar ── */
+    .topbar {
+      background: #1c1917;
+      color: #e7e5e4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fbbf24;
+      letter-spacing: 2px;
+    }
+    .topbar-brand .dot {
+      width: 8px;
+      height: 8px;
+      background: #d97706;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #a8a29e;
+    }
+    .topbar-nav span { cursor: pointer; }
+    .topbar-nav span:hover { color: #fbbf24; }
+    .topbar-nav .sep { color: #44403c; }
+
+    /* ── Layout ── */
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 56px);
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 1px solid #e7e5e4;
+      padding: 24px 0;
+    }
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #a8a29e;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      padding: 0 20px 10px;
+    }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #57534e;
+      border-right: 3px solid transparent;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sidebar-item:hover {
+      background: #fef9f0;
+      color: #92400e;
+    }
+    .sidebar-item.active {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 600;
+      border-right-color: #d97706;
+    }
+    .sidebar-item .icon {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+    }
+    .sidebar-divider {
+      margin: 12px 20px;
+      border: none;
+      border-top: 1px solid #e7e5e4;
+    }
+
+    /* ── Main Content ── */
+    .main {
+      flex: 1;
+      padding: 32px 40px;
+      max-width: 860px;
+    }
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1c1917;
+      margin-bottom: 6px;
+    }
+    .page-desc {
+      font-size: 13px;
+      color: #78716c;
+      margin-bottom: 32px;
+    }
+
+    /* ── Settings Card ── */
+    .card {
+      background: #fff;
+      border: 1px solid #e7e5e4;
+      border-radius: 10px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid #f5f5f4;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-header .icon {
+      font-size: 18px;
+    }
+    .card-header h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #292524;
+    }
+    .card-body {
+      padding: 20px 22px;
+    }
+
+    /* ── Form Rows ── */
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid #f5f5f4;
+    }
+    .form-row:last-child { border-bottom: none; }
+    .form-label {
+      flex: 1;
+    }
+    .form-label strong {
+      display: block;
+      font-size: 14px;
+      color: #1c1917;
+      margin-bottom: 2px;
+    }
+    .form-label span {
+      font-size: 12px;
+      color: #a8a29e;
+    }
+    .form-control {
+      flex-shrink: 0;
+      margin-left: 24px;
+    }
+
+    /* ── Toggle Switch ── */
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+    }
+    .toggle input { display: none; }
+    .toggle-track {
+      width: 44px;
+      height: 24px;
+      background: #d6d3d1;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle input:checked + .toggle-track { background: #d97706; }
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      pointer-events: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle input:checked ~ .toggle-thumb { transform: translateX(20px); }
+
+    /* ── Select ── */
+    select {
+      appearance: none;
+      background: #fafaf9;
+      border: 1px solid #d6d3d1;
+      border-radius: 6px;
+      padding: 7px 32px 7px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      color: #292524;
+      cursor: pointer;
+      min-width: 140px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2378716c' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 0.15s;
+    }
+    select:focus {
+      outline: none;
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217,119,6,0.15);
+    }
+
+    /* ── Range Input ── */
+    .range-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 140px;
+      height: 4px;
+      background: #e7e5e4;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #d97706;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .range-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #92400e;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* ── Number Input ── */
+    input[type="number"] {
+      appearance: textfield;
+      border: 1px solid #d6d3d1;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      color: #292524;
+      width: 80px;
+      background: #fafaf9;
+      transition: border-color 0.15s;
+    }
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217,119,6,0.15);
+    }
+
+    /* ── Text Input ── */
+    input[type="text"] {
+      border: 1px solid #d6d3d1;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      color: #292524;
+      background: #fafaf9;
+      width: 200px;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217,119,6,0.15);
+    }
+
+    /* ── Color chips ── */
+    .color-group {
+      display: flex;
+      gap: 8px;
+    }
+    .color-chip {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .color-chip:hover { transform: scale(1.1); }
+    .color-chip.selected { border-color: #1c1917; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn-primary {
+      background: #d97706;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #b45309; }
+    .btn-secondary {
+      background: #f5f5f4;
+      color: #57534e;
+      border: 1px solid #e7e5e4;
+    }
+    .btn-secondary:hover { background: #e7e5e4; }
+    .btn-danger {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+    .btn-danger:hover { background: #fee2e2; }
+
+    /* ── Action bar ── */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border: 1px solid #e7e5e4;
+      border-radius: 10px;
+      padding: 16px 22px;
+      margin-bottom: 24px;
+    }
+    .action-bar-text {
+      font-size: 13px;
+      color: #78716c;
+    }
+    .action-bar-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* ── Profile Avatar ── */
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 0;
+    }
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .profile-info strong {
+      display: block;
+      font-size: 15px;
+      color: #1c1917;
+    }
+    .profile-info span {
+      font-size: 12px;
+      color: #a8a29e;
+    }
+    .profile-info .btn {
+      margin-top: 8px;
+      padding: 5px 12px;
+      font-size: 12px;
+    }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-block;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: #1c1917;
+      color: #e7e5e4;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast .check { color: #4ade80; font-size: 16px; }
+  </style>
+</head>
+<body>
+
+<!-- ── Top Bar ── -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <span class="dot"></span>
+    MotionTrack
+  </div>
+  <div class="topbar-nav">
+    <span onclick="location.href='/'" style="cursor:pointer">首頁</span>
+    <span class="sep">›</span>
+    <span style="color:#fbbf24">使用者設定</span>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar">
+    <div class="sidebar-title">設定類別</div>
+    <div class="sidebar-item active" onclick="switchTab(this,'profile')">
+      <span class="icon">👤</span> 個人資料
+    </div>
+    <div class="sidebar-item" onclick="switchTab(this,'camera')">
+      <span class="icon">📷</span> 攝影機
+    </div>
+    <div class="sidebar-item" onclick="switchTab(this,'detection')">
+      <span class="icon">🦾</span> 姿態偵測
+    </div>
+    <div class="sidebar-item" onclick="switchTab(this,'display')">
+      <span class="icon">🖥️</span> 顯示設定
+    </div>
+    <div class="sidebar-item" onclick="switchTab(this,'alert')">
+      <span class="icon">🔔</span> 警示設定
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-item" onclick="switchTab(this,'users')">
+      <span class="icon">👥</span> 使用者管理
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-item" onclick="switchTab(this,'system')">
+      <span class="icon">⚙️</span> 系統進階
+    </div>
+  </nav>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- Save bar -->
+    <div class="action-bar">
+      <span class="action-bar-text">修改後請記得儲存設定</span>
+      <div class="action-bar-btns">
+        <button class="btn btn-secondary" onclick="resetAll()">重設預設值</button>
+        <button class="btn btn-primary" onclick="saveAll()">💾 儲存設定</button>
+      </div>
+    </div>
+
+    <!-- ══ 個人資料 ══ -->
+    <div id="tab-profile">
+      <div class="page-title">個人資料</div>
+      <div class="page-desc">管理您的帳號資訊與顯示名稱</div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">👤</span><h2>帳號資訊</h2></div>
+        <div class="card-body">
+          <div class="profile-row">
+            <div class="avatar" id="avatar-initials">管</div>
+            <div class="profile-info">
+              <strong id="display-name-preview">管理員</strong>
+              <span>系統管理員　<span class="badge">Admin</span></span>
+              <br>
+              <button class="btn btn-secondary" onclick="document.getElementById('avatar-upload').click()">更換頭像</button>
+              <input type="file" id="avatar-upload" accept="image/*" style="display:none">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-label">
+              <strong>顯示名稱</strong>
+              <span>顯示於偵測主畫面頂部資訊列</span>
+            </div>
+            <div class="form-control">
+              <input type="text" id="input-displayname" value="管理員"
+                oninput="document.getElementById('display-name-preview').textContent=this.value;
+                         document.getElementById('avatar-initials').textContent=this.value.charAt(0)||'？'">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-label">
+              <strong>單位名稱</strong>
+              <span>顯示於報表與記錄檔</span>
+            </div>
+            <div class="form-control">
+              <input type="text" id="input-unit" value="訓練中心">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-label">
+              <strong>預設教官姓名</strong>
+              <span>新訓練記錄的預設教官欄位</span>
+            </div>
+            <div class="form-control">
+              <input type="text" id="input-instructor" value="">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">🔒</span><h2>安全性</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-label">
+              <strong>鎖定閒置保護</strong>
+              <span>閒置超過指定時間後，需重新輸入卡號才可操作</span>
+            </div>
+            <div class="form-control">
+              <label class="toggle">
+                <input type="checkbox" id="toggle-lock" checked>
+                <div class="toggle-track"></div>
+                <div class="toggle-thumb"></div>
+              </label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>閒置逾時（分鐘）</strong>
+              <span>0 = 不限制</span>
+            </div>
+            <div class="form-control">
+              <input type="number" id="input-timeout" value="10" min="0" max="60">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 攝影機 ══ -->
+    <div id="tab-camera" style="display:none">
+      <div class="page-title">攝影機設定</div>
+      <div class="page-desc">設定輸入來源與畫面品質</div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">📷</span><h2>輸入裝置</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-label">
+              <strong>攝影機裝置</strong>
+              <span>若有多支攝影機，在此選擇使用哪一支</span>
+            </div>
+            <div class="form-control">
+              <select id="sel-camera">
+                <option>預設攝影機</option>
+                <option>USB Camera (HD)</option>
+                <option>外接 Webcam</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>解析度</strong>
+              <span>解析度越高，姿態偵測越精準，但需要更多 CPU</span>
+            </div>
+            <div class="form-control">
+              <select id="sel-resolution">
+                <option>640 × 480</option>
+                <option selected>1280 × 720（建議）</option>
+                <option>1920 × 1080</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>鏡像翻轉</strong>
+              <span>若畫面左右反向，請開啟此選項</span>
+            </div>
+            <div class="form-control">
+              <label class="toggle">
+                <input type="checkbox" id="toggle-mirror" checked>
+                <div class="toggle-track"></div>
+                <div class="toggle-thumb"></div>
+              </label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>自動白平衡</strong>
+              <span>在不同光源環境下自動調整色溫</span>
+            </div>
+            <div class="form-control">
+              <label class="toggle">
+                <input type="checkbox" id="toggle-awb" checked>
+                <div class="toggle-track"></div>
+                <div class="toggle-thumb"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 姿態偵測 ══ -->
+    <div id="tab-detection" style="display:none">
+      <div class="page-title">姿態偵測設定</div>
+      <div class="page-desc">調整 MediaPipe 模型參數與平滑處理</div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">🎯</span><h2>偵測參數</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-label">
+              <strong>最低偵測信心值</strong>
+              <span>低於此值時不顯示骨架（0.1 ～ 1.0）</span>
+            </div>
+            <div class="form-control">
+              <div class="range-group">
+                <input type="range" id="range-detect-conf" min="1" max="10" value="5"
+                  oninput="document.getElementById('val-detect-conf').textContent=(this.value/10).toFixed(1)">
+                <span class="range-val" id="val-detect-conf">0.5</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>最低追蹤信心值</strong>
+              <span>低於此值時重新初始化偵測（0.1 ～ 1.0）</span>
+            </div>
+            <div class="form-control">
+              <div class="range-group">
+                <input type="range" id="range-track-conf" min="1" max="10" value="5"
+                  oninput="document.getElementById('val-track-conf').textContent=(this.value/10).toFixed(1)">
+                <span class="range-val" id="val-track-conf">0.5</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>模型複雜度</strong>
+              <span>Lite 速度最快，Full / Heavy 準確度較高</span>
+            </div>
+            <div class="form-control">
+              <select id="sel-model">
+                <option>Lite（低延遲）</option>
+                <option selected>Full（建議）</option>
+                <option>Heavy（高精度）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">〰️</span><h2>平滑濾波</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-label">
+              <strong>啟用 EMA 平滑</strong>
+              <span>指數移動平均，減少骨架抖動</span>
+            </div>
+            <div class="form-control">
+              <label class="toggle">
+                <input type="checkbox" id="toggle-ema" checked>
+                <div class="toggle-track"></div>
+                <div class="toggle-thumb"></div>
+              </label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>EMA α 值</strong>
+              <span>值越小越平滑，但反應較慢（0.1 ～ 0.9）</span>
+            </div>
+            <div class="form-control">
+              <div class="range-group">
+                <input type="range" id="range-ema" min="1" max="9" value="4"
+                  oninput="document.getElementById('val-ema').textContent=(this.value/10).toFixed(1)">
+                <span class="range-val" id="val-ema">0.4</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 顯示設定 ══ -->
+    <div id="tab-display" style="display:none">
+      <div class="page-title">顯示設定</div>
+      <div class="page-desc">調整主畫面外觀與角度面板顯示</div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">🎨</span><h2>骨架顏色</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-label">
+              <strong>骨架主色</strong>
+              <span>偵測到姿態時的骨架線段顏色</span>
+            </div>
+            <div class="form-control">
+              <div class="color-group">
+                <div class="color-chip selected" data-color="#22c55e" style="background:#22c55e" title="綠色" onclick="selectColor(this)"></div>
+                <div class="color-chip" data-color="#3b82f6" style="background:#3b82f6" title="藍色" onclick="selectColor(this)"></div>
+                <div class="color-chip" data-color="#f59e0b" style="background:#f59e0b" title="橘色" onclick="selectColor(this)"></div>
+                <div class="color-chip" data-color="#ef4444" style="background:#ef4444" title="紅色" onclick="selectColor(this)"></div>
+                <div class="color-chip" data-color="#a855f7" style="background:#a855f7" title="紫色" onclick="selectColor(this)"></div>
+                <div class="color-chip" data-color="#ffffff" style="background:#fff;border:1px solid #d6d3d1" title="白色" onclick="selectColor(this)"></div>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>骨架線寬</strong>
+              <span>骨架連接線的粗細（像素）</span>
+            </div>
+            <div class="form-control">
+              <div class="range-group">
+                <input type="range" id="range-linewidth" min="1" max="6" value="2"
+                  oninput="document.getElementById('val-linewidth').textContent=this.value+'px'">
+                <span class="range-val" id="val-linewidth">2px</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>顯示關節點</strong>
+              <span>在各關節位置顯示圓形標記</span>
+            </div>
+            <div class="form-control">
+              <label class="toggle">
+                <input type="checkbox" id="toggle-joints" checked>
+                <div class="toggle-track"></div>
+                <div class="toggle-thumb"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">📊</span><h2>角度面板</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-label">
+              <strong>顯示角度面板</strong>
+              <span>在主畫面左右側顯示關節角度數值</span>
+            </div>
+            <div class="form-control">
+              <label class="toggle">
+                <input type="checkbox" id="toggle-panel" checked>
+                <div class="toggle-track"></div>
+                <div class="toggle-thumb"></div>
+              </label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>角度更新頻率</strong>
+              <span>面板數值每幾幀更新一次（降低可減少閃爍）</span>
+            </div>
+            <div class="form-control">
+              <select id="sel-updaterate">
+                <option>每幀更新</option>
+                <option selected>每 2 幀更新</option>
+                <option>每 5 幀更新</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>顯示小數點</strong>
+              <span>角度值顯示小數位數</span>
+            </div>
+            <div class="form-control">
+              <select id="sel-decimals">
+                <option selected>整數（例：45°）</option>
+                <option>1 位（例：45.2°）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 警示設定 ══ -->
+    <div id="tab-alert" style="display:none">
+      <div class="page-title">警示設定</div>
+      <div class="page-desc">設定角度超出範圍時的視覺與聲音提示</div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">🔔</span><h2>超出範圍警��</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-label">
+              <strong>啟用視覺警示</strong>
+              <span>角度超出設定範圍時，面板數值以紅色高亮顯示</span>
+            </div>
+            <div class="form-control">
+              <label class="toggle">
+                <input type="checkbox" id="toggle-visual-alert" checked>
+                <div class="toggle-track"></div>
+                <div class="toggle-thumb"></div>
+              </label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>啟用聲音提示</strong>
+              <span>角度超出範圍時，播放警示音</span>
+            </div>
+            <div class="form-control">
+              <label class="toggle">
+                <input type="checkbox" id="toggle-audio-alert">
+                <div class="toggle-track"></div>
+                <div class="toggle-thumb"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">📐</span><h2>各關節警示角度範圍</h2></div>
+        <div class="card-body">
+          <p style="font-size:12px;color:#a8a29e;margin-bottom:14px">超出此範圍時觸發警示（單位：度）</p>
+
+          <div class="form-row">
+            <div class="form-label"><strong>肩 Shoulder</strong></div>
+            <div class="form-control" style="display:flex;gap:8px;align-items:center">
+              <input type="number" id="shoulder-min" value="0"   min="0" max="360" style="width:70px">
+              <span style="color:#a8a29e;font-size:12px">～</span>
+              <input type="number" id="shoulder-max" value="180" min="0" max="360" style="width:70px">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label"><strong>肘 Elbow</strong></div>
+            <div class="form-control" style="display:flex;gap:8px;align-items:center">
+              <input type="number" id="elbow-min" value="0"   min="0" max="360" style="width:70px">
+              <span style="color:#a8a29e;font-size:12px">～</span>
+              <input type="number" id="elbow-max" value="180" min="0" max="360" style="width:70px">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label"><strong>髖 Hip</strong></div>
+            <div class="form-control" style="display:flex;gap:8px;align-items:center">
+              <input type="number" id="hip-min" value="150" min="0" max="360" style="width:70px">
+              <span style="color:#a8a29e;font-size:12px">～</span>
+              <input type="number" id="hip-max" value="180" min="0" max="360" style="width:70px">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label"><strong>膝 Knee</strong></div>
+            <div class="form-control" style="display:flex;gap:8px;align-items:center">
+              <input type="number" id="knee-min" value="140" min="0" max="360" style="width:70px">
+              <span style="color:#a8a29e;font-size:12px">～</span>
+              <input type="number" id="knee-max" value="180" min="0" max="360" style="width:70px">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label"><strong>踝 Ankle</strong></div>
+            <div class="form-control" style="display:flex;gap:8px;align-items:center">
+              <input type="number" id="ankle-min" value="80" min="0" max="360" style="width:70px">
+              <span style="color:#a8a29e;font-size:12px">～</span>
+              <input type="number" id="ankle-max" value="100" min="0" max="360" style="width:70px">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 使用者管理 ══ -->
+    <div id="tab-users" style="display:none">
+      <div class="page-title">使用者管理</div>
+      <div class="page-desc">管理所有使用者並分配群組</div>
+
+      <!-- 群組管理 -->
+      <div class="card">
+        <div class="card-header"><span class="icon">🏷️</span><h2>群組管理</h2></div>
+        <div class="card-body">
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px">
+            <input type="text" id="new-group-name" placeholder="輸入新群組名稱…"
+              style="flex:1;max-width:260px;border:1px solid #d6d3d1;border-radius:6px;padding:7px 12px;font-size:13px;font-family:inherit;background:#fafaf9;outline:none;transition:border-color .15s"
+              onkeydown="if(event.key==='Enter')createGroup()"
+              onfocus="this.style.borderColor='#d97706'" onblur="this.style.borderColor='#d6d3d1'">
+            <button class="btn btn-primary" onclick="createGroup()">+ 新增群組</button>
+          </div>
+          <div id="groups-chips" style="display:flex;flex-wrap:wrap;gap:8px;min-height:28px">
+            <span style="color:#a8a29e;font-size:13px">載入中…</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 使用者列表 -->
+      <div class="card">
+        <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="icon">👤</span>
+            <h2>使用者列表</h2>
+            <span id="users-mgr-count" style="font-size:12px;color:#a8a29e"></span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="filter-group" onchange="renderUsersTable()"
+              style="font-size:12px;padding:5px 28px 5px 10px;min-width:120px">
+              <option value="">全部群組</option>
+              <option value="__none__">未分組</option>
+            </select>
+            <a href="/MotionTrack-使用者資料創建.html"
+              class="btn btn-primary"
+              style="text-decoration:none;font-size:12px;padding:7px 14px">
+              + 新增使用者
+            </a>
+          </div>
+        </div>
+        <div style="padding:0;overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="background:#fafaf9;border-bottom:1px solid #e7e5e4">
+                <th style="padding:10px 16px;text-align:left;font-weight:600;color:#57534e;white-space:nowrap">姓名</th>
+                <th style="padding:10px 16px;text-align:left;font-weight:600;color:#57534e;white-space:nowrap">編號</th>
+                <th style="padding:10px 16px;text-align:left;font-weight:600;color:#57534e;white-space:nowrap">性別</th>
+                <th style="padding:10px 16px;text-align:left;font-weight:600;color:#57534e;white-space:nowrap">卡號</th>
+                <th style="padding:10px 16px;text-align:left;font-weight:600;color:#57534e;white-space:nowrap">群組</th>
+                <th style="padding:10px 16px;text-align:left;font-weight:600;color:#57534e;white-space:nowrap">操作</th>
+              </tr>
+            </thead>
+            <tbody id="users-mgr-tbody">
+              <tr><td colspan="6" style="padding:24px;text-align:center;color:#a8a29e">載入中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 系統進階 ══ -->
+    <div id="tab-system" style="display:none">
+      <div class="page-title">系統進階設定</div>
+      <div class="page-desc">後端 API 位址、記錄與資料管理</div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">🌐</span><h2>API 連線設定</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-label">
+              <strong>後端 API 位址</strong>
+              <span>預設為本機 localhost:3001，如部署到其他主機請修改</span>
+            </div>
+            <div class="form-control">
+              <input type="text" id="input-api" value="http://localhost:3001">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>API 逾時（毫秒）</strong>
+              <span>超過此時間無回應則顯示錯誤</span>
+            </div>
+            <div class="form-control">
+              <input type="number" id="input-api-timeout" value="3000" min="500" max="30000">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">📁</span><h2>記錄與資料</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-label">
+              <strong>自動儲存訓練記錄</strong>
+              <span>每次訓練結束後自動寫入記錄檔</span>
+            </div>
+            <div class="form-control">
+              <label class="toggle">
+                <input type="checkbox" id="toggle-autosave" checked>
+                <div class="toggle-track"></div>
+                <div class="toggle-thumb"></div>
+              </label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>記錄保留天數</strong>
+              <span>超過此天數的記錄將自動清除（0 = 永久保留）</span>
+            </div>
+            <div class="form-control">
+              <input type="number" id="input-retention" value="90" min="0" max="365">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-label">
+              <strong>清除所有本機記錄</strong>
+              <span>此操作無法復原，請謹慎使用</span>
+            </div>
+            <div class="form-control">
+              <button class="btn btn-danger" onclick="confirmClear()">🗑 清除記錄</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="icon">ℹ️</span><h2>版本資訊</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-label"><strong>系統版本</strong></div>
+            <div class="form-control"><span class="badge">v1.0.0</span></div>
+          </div>
+          <div class="form-row">
+            <div class="form-label"><strong>MediaPipe 版本</strong></div>
+            <div class="form-control" style="font-size:13px;color:#57534e">0.5.x</div>
+          </div>
+          <div class="form-row">
+            <div class="form-label"><strong>Node.js 版本</strong></div>
+            <div class="form-control" style="font-size:13px;color:#57534e">v20.x LTS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast">
+  <span class="check">✓</span>
+  <span id="toast-msg">設定已儲存</span>
+</div>
+
+<script>
+  const tabs = ['profile','camera','detection','display','alert','users','system'];
+  const STORAGE_KEY = 'motiontrack_settings';
+
+  const DEFAULTS = {
+    apiUrl:       'http://localhost:3001',
+    apiTimeout:   3000,
+    displayName:  '管理員',
+    unitName:     '訓練中心',
+    instructor:   '',
+    lockEnabled:  true,
+    lockTimeout:  10,
+    mirror:       true,
+    awb:          true,
+    detectConf:   5,
+    trackConf:    5,
+    modelMode:    'Full（建議）',
+    emaEnabled:   true,
+    emaAlpha:     4,
+    skeletonColor:'#22c55e',
+    linewidth:    2,
+    showJoints:   true,
+    showPanel:    true,
+    updateRate:   '每 2 幀更新',
+    decimals:     '整數（例：45°）',
+    visualAlert:  true,
+    audioAlert:   false,
+    autosave:     true,
+    retention:    90,
+    shoulderMin:  0,   shoulderMax: 180,
+    elbowMin:     0,   elbowMax:    180,
+    hipMin:       150, hipMax:      180,
+    kneeMin:      140, kneeMax:     180,
+    ankleMin:     80,  ankleMax:    100,
+  };
+
+  function loadSettings() {
+    try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')); }
+    catch { return { ...DEFAULTS }; }
+  }
+
+  function applySettings(s) {
+    const v = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    const c = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+    v('input-api',          s.apiUrl);
+    v('input-api-timeout',  s.apiTimeout);
+    v('input-displayname',  s.displayName);
+    v('input-unit',         s.unitName);
+    v('input-instructor',   s.instructor);
+    c('toggle-lock',        s.lockEnabled);
+    v('input-timeout',      s.lockTimeout);
+    c('toggle-mirror',      s.mirror);
+    c('toggle-awb',         s.awb);
+    v('range-detect-conf',  s.detectConf);
+    document.getElementById('val-detect-conf').textContent = (s.detectConf / 10).toFixed(1);
+    v('range-track-conf',   s.trackConf);
+    document.getElementById('val-track-conf').textContent = (s.trackConf / 10).toFixed(1);
+    v('range-ema',          s.emaAlpha);
+    document.getElementById('val-ema').textContent = (s.emaAlpha / 10).toFixed(1);
+    c('toggle-ema',         s.emaEnabled);
+    v('range-linewidth',    s.linewidth);
+    document.getElementById('val-linewidth').textContent = s.linewidth + 'px';
+    c('toggle-joints',      s.showJoints);
+    c('toggle-panel',       s.showPanel);
+    c('toggle-visual-alert',s.visualAlert);
+    c('toggle-audio-alert', s.audioAlert);
+    c('toggle-autosave',    s.autosave);
+    v('input-retention',    s.retention);
+    // skeleton color chips
+    document.querySelectorAll('.color-chip').forEach(chip => {
+      chip.classList.toggle('selected', chip.dataset.color === s.skeletonColor);
+    });
+    // angle ranges
+    v('shoulder-min', s.shoulderMin); v('shoulder-max', s.shoulderMax);
+    v('elbow-min',    s.elbowMin);    v('elbow-max',    s.elbowMax);
+    v('hip-min',      s.hipMin);      v('hip-max',      s.hipMax);
+    v('knee-min',     s.kneeMin);     v('knee-max',     s.kneeMax);
+    v('ankle-min',    s.ankleMin);    v('ankle-max',    s.ankleMax);
+    // display-name preview
+    const dn = document.getElementById('display-name-preview');
+    const av = document.getElementById('avatar-initials');
+    if (dn) dn.textContent = s.displayName;
+    if (av) av.textContent = s.displayName.charAt(0) || '管';
+  }
+
+  function collectSettings() {
+    const g = id => document.getElementById(id);
+    const selectedChip = document.querySelector('.color-chip.selected');
+    return {
+      apiUrl:       g('input-api')?.value.trim()            || DEFAULTS.apiUrl,
+      apiTimeout:   parseInt(g('input-api-timeout')?.value) || DEFAULTS.apiTimeout,
+      displayName:  g('input-displayname')?.value.trim()    || DEFAULTS.displayName,
+      unitName:     g('input-unit')?.value.trim()           || DEFAULTS.unitName,
+      instructor:   g('input-instructor')?.value.trim()     || '',
+      lockEnabled:  g('toggle-lock')?.checked               ?? DEFAULTS.lockEnabled,
+      lockTimeout:  parseInt(g('input-timeout')?.value)     || DEFAULTS.lockTimeout,
+      mirror:       g('toggle-mirror')?.checked             ?? DEFAULTS.mirror,
+      awb:          g('toggle-awb')?.checked                ?? DEFAULTS.awb,
+      detectConf:   parseInt(g('range-detect-conf')?.value) || DEFAULTS.detectConf,
+      trackConf:    parseInt(g('range-track-conf')?.value)  || DEFAULTS.trackConf,
+      emaEnabled:   g('toggle-ema')?.checked                ?? DEFAULTS.emaEnabled,
+      emaAlpha:     parseInt(g('range-ema')?.value)         || DEFAULTS.emaAlpha,
+      skeletonColor: selectedChip?.dataset.color            || DEFAULTS.skeletonColor,
+      linewidth:    parseInt(g('range-linewidth')?.value)   || DEFAULTS.linewidth,
+      showJoints:   g('toggle-joints')?.checked             ?? DEFAULTS.showJoints,
+      showPanel:    g('toggle-panel')?.checked              ?? DEFAULTS.showPanel,
+      visualAlert:  g('toggle-visual-alert')?.checked       ?? DEFAULTS.visualAlert,
+      audioAlert:   g('toggle-audio-alert')?.checked        ?? DEFAULTS.audioAlert,
+      autosave:     g('toggle-autosave')?.checked           ?? DEFAULTS.autosave,
+      retention:    parseInt(g('input-retention')?.value)   || DEFAULTS.retention,
+      shoulderMin:  parseInt(g('shoulder-min')?.value)      || DEFAULTS.shoulderMin,
+      shoulderMax:  parseInt(g('shoulder-max')?.value)      || DEFAULTS.shoulderMax,
+      elbowMin:     parseInt(g('elbow-min')?.value)         || DEFAULTS.elbowMin,
+      elbowMax:     parseInt(g('elbow-max')?.value)         || DEFAULTS.elbowMax,
+      hipMin:       parseInt(g('hip-min')?.value)           || DEFAULTS.hipMin,
+      hipMax:       parseInt(g('hip-max')?.value)           || DEFAULTS.hipMax,
+      kneeMin:      parseInt(g('knee-min')?.value)          || DEFAULTS.kneeMin,
+      kneeMax:      parseInt(g('knee-max')?.value)          || DEFAULTS.kneeMax,
+      ankleMin:     parseInt(g('ankle-min')?.value)         || DEFAULTS.ankleMin,
+      ankleMax:     parseInt(g('ankle-max')?.value)         || DEFAULTS.ankleMax,
+    };
+  }
+
+  function switchTab(el, tab) {
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+    tabs.forEach(t => {
+      const el = document.getElementById('tab-'+t);
+      if (el) el.style.display = t === tab ? '' : 'none';
+    });
+    if (tab === 'users') loadUsersTab();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function saveAll() {
+    const s = collectSettings();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    showToast('設定已儲存');
+  }
+
+  function resetAll() {
+    if (confirm('確定要將所有設定重設為預設值嗎？')) {
+      localStorage.removeItem(STORAGE_KEY);
+      applySettings(DEFAULTS);
+      showToast('已重設為預設值');
+    }
+  }
+
+  function confirmClear() {
+    if (confirm('確定要清除所有本機訓練記錄嗎？此操作無法復原。')) {
+      showToast('記錄已清除');
+    }
+  }
+
+  function selectColor(el) {
+    document.querySelectorAll('.color-chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // ── 使用者管理 JS ──────────────────────────────────────────
+  let _users = [], _groups = [];
+
+  function _apiUrl() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').apiUrl || 'http://localhost:3001'; }
+    catch { return 'http://localhost:3001'; }
+  }
+
+  function _esc(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  async function loadUsersTab() {
+    try {
+      const [ur, gr] = await Promise.all([
+        fetch(_apiUrl() + '/api/users'),
+        fetch(_apiUrl() + '/api/groups'),
+      ]);
+      _users  = await ur.json();
+      _groups = await gr.json();
+    } catch {
+      _users = []; _groups = [];
+    }
+    renderGroupChips();
+    renderGroupFilterOptions();
+    renderUsersTable();
+  }
+
+  function renderGroupChips() {
+    const el = document.getElementById('groups-chips');
+    if (!_groups.length) { el.innerHTML = '<span style="color:#a8a29e;font-size:13px">尚無群組，請新增</span>'; return; }
+    el.innerHTML = _groups.map(g => `
+      <span style="display:inline-flex;align-items:center;gap:6px;background:#fef3c7;border:1px solid #fcd34d;border-radius:999px;padding:4px 10px 4px 14px;font-size:13px;color:#92400e;font-weight:600">
+        ${_esc(g.name)}
+        <button onclick="deleteGroup(${g.id},'${_esc(g.name)}')"
+          style="background:none;border:none;cursor:pointer;color:#b45309;font-size:16px;line-height:1;padding:0 2px"
+          title="刪除群組">×</button>
+      </span>`).join('');
+  }
+
+  function renderGroupFilterOptions() {
+    const sel = document.getElementById('filter-group');
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">全部群組</option><option value="__none__">未分組</option>' +
+      _groups.map(g => `<option value="${g.id}"${String(g.id)===cur?' selected':''}>${_esc(g.name)}</option>`).join('');
+  }
+
+  function renderUsersTable() {
+    const filter = document.getElementById('filter-group').value;
+    let list = _users;
+    if (filter === '__none__') list = list.filter(u => !u.group_id);
+    else if (filter) list = list.filter(u => String(u.group_id) === filter);
+
+    document.getElementById('users-mgr-count').textContent = list.length + ' 人';
+    const tbody = document.getElementById('users-mgr-tbody');
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="padding:24px;text-align:center;color:#a8a29e">沒有符合條件的使用者</td></tr>';
+      return;
+    }
+
+    const genderLabel = g => g==='M'?'男':g==='F'?'女':'其他';
+    const groupOpts = '<option value="">— 未分組 —</option>' +
+      _groups.map(g => `<option value="${g.id}">${_esc(g.name)}</option>`).join('');
+
+    tbody.innerHTML = list.map(u => `
+      <tr style="border-bottom:1px solid #f5f5f4">
+        <td style="padding:11px 16px;font-weight:600;color:#1c1917">${_esc(u.name)}</td>
+        <td style="padding:11px 16px;font-family:monospace;color:#57534e;font-size:12px">${_esc(u.user_no)}</td>
+        <td style="padding:11px 16px;color:#57534e">${genderLabel(u.gender)}</td>
+        <td style="padding:11px 16px;font-family:monospace;color:#a8a29e;font-size:12px">${_esc(u.card_no)}</td>
+        <td style="padding:11px 16px">
+          <select onchange="assignGroup('${_esc(u.user_no)}',this.value)"
+            style="font-size:12px;min-width:110px;padding:5px 28px 5px 8px">
+            ${groupOpts.replace(`value="${u.group_id}"`,`value="${u.group_id}" selected`)}
+          </select>
+        </td>
+        <td style="padding:11px 16px;white-space:nowrap">
+          <button onclick="openEditModal('${_esc(u.user_no)}')"
+            style="font-size:12px;color:#d97706;background:none;border:none;cursor:pointer;font-weight:600;padding:0;margin-right:14px">編輯</button>
+          <button onclick="deleteUser('${_esc(u.user_no)}','${_esc(u.name)}')"
+            style="font-size:12px;color:#ef4444;background:none;border:none;cursor:pointer;font-weight:600;padding:0">刪除</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  async function createGroup() {
+    const inp = document.getElementById('new-group-name');
+    const name = inp.value.trim();
+    if (!name) return;
+    try {
+      const res = await fetch(_apiUrl() + '/api/groups', {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ name }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast('❌ ' + data.error); return; }
+      inp.value = '';
+      await loadUsersTab();
+      showToast('✓ 群組「' + name + '」已新增');
+    } catch { showToast('❌ 網路錯誤'); }
+  }
+
+  async function deleteGroup(id, name) {
+    if (!confirm(`刪除群組「${name}」？\n群組內使用者將自動變為未分組。`)) return;
+    try {
+      await fetch(_apiUrl() + '/api/groups/' + id, { method: 'DELETE' });
+      await loadUsersTab();
+      showToast('✓ 群組已刪除');
+    } catch { showToast('❌ 網路錯誤'); }
+  }
+
+  async function assignGroup(user_no, group_id) {
+    try {
+      await fetch(_apiUrl() + '/api/users/' + encodeURIComponent(user_no) + '/group', {
+        method: 'PATCH', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ group_id: group_id || null }),
+      });
+      const u = _users.find(u => u.user_no === user_no);
+      if (u) { u.group_id = group_id ? parseInt(group_id) : null; }
+      showToast('✓ 群組已更新');
+    } catch { showToast('❌ 更新失敗'); }
+  }
+
+  function goUsersTab() {
+    const item = [...document.querySelectorAll('.sidebar-item')]
+      .find(el => el.textContent.includes('使用者管理'));
+    if (item) switchTab(item, 'users');
+  }
+
+  // 頁面載入時還原設定
+  window.addEventListener('DOMContentLoaded', () => {
+    applySettings(loadSettings());
+    if (location.hash === '#users') goUsersTab();
+  });
+
+  // ── 編輯使用者 ───────────────────────────────────────────
+  let _editUserNo = null;
+
+  function openEditModal(user_no) {
+    const u = _users.find(u => u.user_no === user_no);
+    if (!u) return;
+    _editUserNo = user_no;
+    const v = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+    v('em-card',     u.card_no);
+    v('em-name',     u.name);
+    v('em-gender',   u.gender);
+    v('em-birthday', (u.birthday || '').slice(0,10));
+    v('em-height',   u.height_cm);
+    v('em-weight',   u.weight_kg);
+    v('em-note',     u.note ?? '');
+    document.getElementById('em-user-no-label').textContent = user_no;
+    calcEditBmi();
+    document.getElementById('edit-modal').style.display = 'flex';
+    document.getElementById('em-submit-err').textContent = '';
+  }
+
+  function closeEditModal() {
+    document.getElementById('edit-modal').style.display = 'none';
+    _editUserNo = null;
+  }
+
+  function calcEditBmi() {
+    const h = parseFloat(document.getElementById('em-height').value);
+    const w = parseFloat(document.getElementById('em-weight').value);
+    document.getElementById('em-bmi').textContent =
+      (h > 0 && w > 0) ? (w / ((h/100)**2)).toFixed(1) : '—';
+  }
+
+  async function submitEditUser() {
+    if (!_editUserNo) return;
+    const g = id => document.getElementById(id);
+    const body = {
+      card_no:   g('em-card').value.trim(),
+      name:      g('em-name').value.trim(),
+      gender:    g('em-gender').value,
+      birthday:  g('em-birthday').value,
+      height_cm: parseFloat(g('em-height').value),
+      weight_kg: parseFloat(g('em-weight').value),
+      note:      g('em-note').value.trim() || null,
+      bmi:       parseFloat(g('em-bmi').textContent) || null,
+    };
+    if (!/^\d{10}$/.test(body.card_no)) { g('em-submit-err').textContent = '卡號須為 10 碼數字'; return; }
+    if (!body.name || !body.birthday) { g('em-submit-err').textContent = '姓名與生日為必填'; return; }
+    g('em-submit-btn').disabled = true;
+    g('em-submit-btn').textContent = '儲存中…';
+    try {
+      const res = await fetch(_apiUrl() + '/api/users/' + encodeURIComponent(_editUserNo), {
+        method: 'PUT',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) { g('em-submit-err').textContent = data.error; return; }
+      closeEditModal();
+      await loadUsersTab();
+      showToast('✓ 使用者資料已更新');
+    } catch { g('em-submit-err').textContent = '網路錯誤'; }
+    finally { g('em-submit-btn').disabled = false; g('em-submit-btn').textContent = '儲存'; }
+  }
+
+  async function deleteUser(user_no, name) {
+    if (!confirm(`確定要刪除「${name}」？\n此操作無法復原。`)) return;
+    try {
+      const res = await fetch(_apiUrl() + '/api/users/' + encodeURIComponent(user_no), { method: 'DELETE' });
+      if (!res.ok) { showToast('❌ 刪除失敗'); return; }
+      await loadUsersTab();
+      showToast('✓ 使用者已刪除');
+    } catch { showToast('❌ 網路錯誤'); }
+  }
+</script>
+
+<!-- ── 編輯使用者 Modal ── -->
+<div id="edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:300;justify-content:center;align-items:center">
+  <div style="background:#fff;border-radius:14px;padding:32px 36px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,0.2)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <h2 style="font-size:18px;font-weight:700;color:#1c1917">編輯使用者 <span id="em-user-no-label" style="font-size:13px;color:#a8a29e;font-weight:400;margin-left:6px"></span></h2>
+      <button onclick="closeEditModal()" style="background:none;border:none;cursor:pointer;font-size:22px;color:#a8a29e;line-height:1">×</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px 20px">
+      <div style="grid-column:1/-1">
+        <label style="font-size:12px;font-weight:600;color:#44403c;display:block;margin-bottom:5px">姓名 <span style="color:#ef4444">*</span></label>
+        <input id="em-name" type="text" maxlength="50"
+          style="width:100%;border:1.5px solid #e7e5e4;border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;background:#fafaf9;outline:none;transition:border-color .15s"
+          onfocus="this.style.borderColor='#d97706'" onblur="this.style.borderColor='#e7e5e4'">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:#44403c;display:block;margin-bottom:5px">卡號（10碼） <span style="color:#ef4444">*</span></label>
+        <input id="em-card" type="text" maxlength="10" inputmode="numeric"
+          style="width:100%;border:1.5px solid #e7e5e4;border-radius:8px;padding:9px 12px;font-size:14px;font-family:monospace;background:#fafaf9;outline:none;transition:border-color .15s"
+          onfocus="this.style.borderColor='#d97706'" onblur="this.style.borderColor='#e7e5e4'">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:#44403c;display:block;margin-bottom:5px">性別</label>
+        <select id="em-gender" style="width:100%;border:1.5px solid #e7e5e4;border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;background:#fafaf9;outline:none">
+          <option value="M">男</option>
+          <option value="F">女</option>
+          <option value="X">其他</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:#44403c;display:block;margin-bottom:5px">生日 <span style="color:#ef4444">*</span></label>
+        <input id="em-birthday" type="date"
+          style="width:100%;border:1.5px solid #e7e5e4;border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;background:#fafaf9;outline:none;transition:border-color .15s"
+          onfocus="this.style.borderColor='#d97706'" onblur="this.style.borderColor='#e7e5e4'">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:#44403c;display:block;margin-bottom:5px">身高（cm）</label>
+        <input id="em-height" type="number" min="50" max="250" oninput="calcEditBmi()"
+          style="width:100%;border:1.5px solid #e7e5e4;border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;background:#fafaf9;outline:none;transition:border-color .15s"
+          onfocus="this.style.borderColor='#d97706'" onblur="this.style.borderColor='#e7e5e4'">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:#44403c;display:block;margin-bottom:5px">體重（kg）</label>
+        <input id="em-weight" type="number" min="1" max="300" step="0.1" oninput="calcEditBmi()"
+          style="width:100%;border:1.5px solid #e7e5e4;border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;background:#fafaf9;outline:none;transition:border-color .15s"
+          onfocus="this.style.borderColor='#d97706'" onblur="this.style.borderColor='#e7e5e4'">
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:#44403c;display:block;margin-bottom:5px">BMI（自動）</label>
+        <div style="border:1.5px solid #e7e5e4;border-radius:8px;padding:9px 12px;font-size:14px;background:#f5f5f4;color:#78716c">
+          <span id="em-bmi">—</span>
+        </div>
+      </div>
+      <div style="grid-column:1/-1">
+        <label style="font-size:12px;font-weight:600;color:#44403c;display:block;margin-bottom:5px">備註</label>
+        <textarea id="em-note" rows="2"
+          style="width:100%;border:1.5px solid #e7e5e4;border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;background:#fafaf9;outline:none;resize:vertical;transition:border-color .15s"
+          onfocus="this.style.borderColor='#d97706'" onblur="this.style.borderColor='#e7e5e4'"></textarea>
+      </div>
+    </div>
+    <p id="em-submit-err" style="color:#ef4444;font-size:13px;margin-top:12px;min-height:18px"></p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+      <button onclick="closeEditModal()" class="btn btn-secondary">取消</button>
+      <button id="em-submit-btn" onclick="submitEditUser()" class="btn btn-primary">儲存</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

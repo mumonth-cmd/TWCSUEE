@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MotionTrack — 企劃簡報</title>
+<style>
+/* ─── Reset & Base ─── */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;background:#111}
+
+/* ─── Slide engine ─── */
+.deck{width:100vw;height:100vh;position:relative}
+.slide{
+  position:absolute;inset:0;display:none;
+  flex-direction:column;justify-content:center;align-items:center;
+  padding:60px 80px;
+  transition:opacity .35s ease;
+}
+.slide.active{display:flex}
+
+/* ─── Navigation ─── */
+#nav{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:16px;z-index:100;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.12);border-radius:999px;
+  padding:10px 20px;
+}
+#nav button{
+  background:none;border:none;cursor:pointer;
+  color:#d6d3d1;font-size:22px;line-height:1;padding:0 4px;
+  transition:color .2s;
+}
+#nav button:hover{color:#fbbf24}
+#slide-num{color:#a8a29e;font-size:13px;min-width:50px;text-align:center}
+
+/* ─── Progress bar ─── */
+#progress{
+  position:fixed;top:0;left:0;height:3px;
+  background:linear-gradient(90deg,#d97706,#f59e0b);
+  transition:width .35s ease;z-index:100;
+}
+
+/* ─── Common helpers ─── */
+.tag{display:inline-block;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:999px;border:1.5px solid;font-size:14px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px;width:100%}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;width:100%}
+.card{border-radius:16px;padding:28px 24px;border:1.5px solid}
+.h1{font-size:52px;font-weight:800;line-height:1.15;letter-spacing:1px}
+.h2{font-size:36px;font-weight:700;line-height:1.3}
+.h3{font-size:22px;font-weight:700}
+.body{font-size:17px;line-height:1.7;color:#d6d3d1}
+.lead{font-size:21px;line-height:1.6;color:#e7e5e4}
+.accent{color:#f59e0b}
+.muted{color:#78716c}
+ul.list{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+ul.list li::before{content:"▸ ";color:#f59e0b}
+.section-label{
+  font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:#78716c;margin-bottom:16px;
+}
+.divider{width:60px;height:3px;background:linear-gradient(90deg,#d97706,#f59e0b);border-radius:2px;margin:20px 0}
+
+/* ─── Slide 1 — Cover ─── */
+#s1{background:radial-gradient(ellipse at 30% 40%,#1c1408 0%,#0c0a09 70%)}
+#s1 .logo{font-size:80px;font-weight:900;letter-spacing:-2px;
+  background:linear-gradient(135deg,#fbbf24,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#s1 .sub{font-size:22px;color:#a8a29e;margin-top:8px;letter-spacing:2px}
+#s1 .chips{display:flex;gap:10px;margin-top:36px;flex-wrap:wrap;justify-content:center}
+#s1 .chip{border-color:#3f3f46;color:#a1a1aa;background:rgba(255,255,255,.04)}
+#s1 .meta{margin-top:48px;font-size:14px;color:#57534e}
+#s1 .orb{
+  position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;
+}
+#s1 .orb1{width:380px;height:380px;background:#92400e22;top:-60px;left:-80px}
+#s1 .orb2{width:300px;height:300px;background:#7c3aed18;bottom:-40px;right:-60px}
+
+/* ─── Slide 2 — Problem ─── */
+#s2{background:#0c0a09}
+#s2 .pain-card{background:#161412;border-color:#3f3f46;flex:1}
+#s2 .pain-card h3{font-size:18px;font-weight:700;color:#fef3c7;margin-bottom:10px}
+#s2 .pain-card p{font-size:15px;line-height:1.65;color:#a8a29e}
+#s2 .icon{font-size:32px;margin-bottom:12px}
+
+/* ─── Slide 3 — Solution ─── */
+#s3{background:linear-gradient(145deg,#0c0a09 0%,#1a0f00 100%)}
+#s3 .flow{display:flex;align-items:center;gap:0;width:100%;margin-top:32px}
+#s3 .flow-step{
+  flex:1;background:#1c1612;border:1.5px solid #3f3f46;
+  border-radius:12px;padding:20px 16px;text-align:center;
+}
+#s3 .flow-step .num{font-size:28px;font-weight:900;color:#f59e0b;line-height:1}
+#s3 .flow-step .name{font-size:14px;font-weight:700;color:#e7e5e4;margin-top:6px}
+#s3 .flow-step .desc{font-size:12px;color:#78716c;margin-top:4px}
+#s3 .arrow{font-size:22px;color:#57534e;padding:0 8px;flex-shrink:0}
+#s3 .benefit{background:#1c1612;border:1.5px solid #854d0e;border-radius:12px;padding:16px 20px}
+#s3 .benefit h4{font-size:14px;font-weight:700;color:#fbbf24;margin-bottom:6px}
+#s3 .benefit p{font-size:13px;color:#a8a29e;line-height:1.5}
+
+/* ─── Slide 4 — Features Overview ─── */
+#s4{background:#0c0a09}
+#s4 .feat{background:#161412;border-radius:16px;padding:26px 22px;border:1.5px solid #3f3f46;text-align:center}
+#s4 .feat .icon{font-size:40px;margin-bottom:12px}
+#s4 .feat h3{font-size:18px;font-weight:700;color:#fef3c7;margin-bottom:8px}
+#s4 .feat p{font-size:13px;color:#78716c;line-height:1.5}
+#s4 .feat.highlight{border-color:#854d0e;background:#1c1008}
+
+/* ─── Slide 5 — Shooting Ghost Skeleton ─── */
+#s5{background:linear-gradient(160deg,#0c0a09,#050d1a)}
+#s5 .pose-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;width:100%;margin-top:20px}
+#s5 .pose-card{
+  background:#0d1520;border:1.5px solid #1e3a5f;border-radius:12px;
+  padding:16px 10px;text-align:center;
+}
+#s5 .pose-card .skeleton{margin:0 auto 10px;position:relative;width:56px;height:80px}
+#s5 .pose-card h4{font-size:13px;font-weight:700;color:#93c5fd;margin-bottom:4px}
+#s5 .pose-card p{font-size:11px;color:#4b6a8a;line-height:1.4}
+#s5 .ghost-legend{display:flex;align-items:center;gap:8px;font-size:13px;color:#a8a29e}
+#s5 .ghost-line{width:32px;height:3px;border-radius:2px;background:#7dd3fc;opacity:.55}
+#s5 .real-line{width:32px;height:3px;border-radius:2px;background:#22c55e}
+/* SVG stick figures */
+svg.stick{overflow:visible}
+
+/* ─── Slide 6 — Fitness Guidance ─── */
+#s6{background:linear-gradient(160deg,#0c0a09,#0a1a0a)}
+#s6 .ex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;margin-top:20px}
+#s6 .ex-card{
+  background:#0d1a0d;border:1.5px solid #166534;border-radius:12px;
+  padding:16px 14px;
+}
+#s6 .ex-card h4{font-size:15px;font-weight:700;color:#86efac;margin-bottom:8px}
+#s6 .ex-card .phases{display:flex;flex-direction:column;gap:5px}
+#s6 .ex-card .phase{
+  display:flex;align-items:flex-start;gap:8px;
+  font-size:12px;color:#6b7280;line-height:1.4;
+}
+#s6 .ex-card .phase .dot{
+  width:18px;height:18px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;margin-top:1px;
+}
+#s6 .phase-up .dot{background:#166534;color:#86efac}
+#s6 .phase-down .dot{background:#1e3a5f;color:#93c5fd}
+#s6 .phase-move .dot{background:#451a03;color:#fbbf24}
+#s6 .ex-card .joint{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;background:#1a2e1a;color:#4ade80;font-size:11px;border:1px solid #166534}
+
+/* ─── Slide 7 — Tech Stack ─── */
+#s7{background:#0c0a09}
+#s7 .arch{display:flex;gap:24px;width:100%;margin-top:24px}
+#s7 .layer{flex:1;border-radius:14px;padding:20px 18px;border:1.5px solid}
+#s7 .layer h3{font-size:15px;font-weight:700;margin-bottom:12px}
+#s7 .layer ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+#s7 .layer ul li{font-size:13px;color:#a8a29e;display:flex;align-items:center;gap:6px}
+#s7 .layer ul li::before{content:"·";color:#f59e0b;font-size:18px;line-height:1}
+#s7 .frontend{border-color:#854d0e;background:#1c1008}
+#s7 .backend{border-color:#1e3a5f;background:#0d1520}
+#s7 .ai{border-color:#3b2a7a;background:#0f0b1a}
+#s7 .data{border-color:#166534;background:#0d1a0d}
+
+/* ─── Slide 8 — UI Flow ─── */
+#s8{background:#0c0a09}
+#s8 .flow-col{display:flex;flex-direction:column;gap:0;flex:1}
+#s8 .flow-box{
+  background:#161412;border:1.5px solid #3f3f46;
+  border-radius:12px;padding:16px 18px;
+}
+#s8 .flow-box h4{font-size:15px;font-weight:700;color:#fbbf24;margin-bottom:6px}
+#s8 .flow-box p{font-size:13px;color:#78716c;line-height:1.5}
+#s8 .down-arrow{text-align:center;color:#57534e;font-size:22px;padding:4px 0}
+#s8 .screen-wrap{
+  background:#111;border:2px solid #3f3f46;border-radius:14px;
+  padding:14px;width:220px;flex-shrink:0;
+  display:flex;flex-direction:column;gap:6px;
+}
+#s8 .screen-wrap .s-bar{height:8px;border-radius:4px;background:#2a2a2a}
+#s8 .screen-wrap .s-cam{height:90px;border-radius:8px;background:linear-gradient(135deg,#1a1a1a,#0d0d0d);
+  display:flex;align-items:center;justify-content:center;color:#3f3f46;font-size:28px}
+#s8 .screen-wrap .s-row{display:flex;gap:5px}
+#s8 .screen-wrap .s-btn{flex:1;height:26px;border-radius:6px;background:#1c1612;border:1px solid #2a2a2a}
+#s8 .screen-wrap .s-btn.active{background:#7c2d12;border-color:#9a3412}
+
+/* ─── Slide 9 — Future ─── */
+#s9{background:linear-gradient(145deg,#0c0a09,#0d0c1a)}
+#s9 .roadmap{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;margin-top:24px}
+#s9 .rm-item{background:#161412;border-radius:12px;padding:20px;border:1.5px solid #3f3f46;display:flex;gap:14px}
+#s9 .rm-item .phase-badge{
+  flex-shrink:0;width:44px;height:44px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-align:center;line-height:1.2;
+}
+#s9 .ph1{background:#1c1008;color:#f59e0b;border:1.5px solid #854d0e}
+#s9 .ph2{background:#0d1520;color:#60a5fa;border:1.5px solid #1e3a5f}
+#s9 .ph3{background:#0d1a0d;color:#4ade80;border:1.5px solid #166534}
+#s9 .rm-item h4{font-size:15px;font-weight:700;color:#e7e5e4;margin-bottom:6px}
+#s9 .rm-item p{font-size:13px;color:#78716c;line-height:1.5}
+
+/* ─── Slide 10 — Closing ─── */
+#s10{background:radial-gradient(ellipse at center,#1c1005 0%,#0c0a09 70%)}
+#s10 .logo{font-size:72px;font-weight:900;
+  background:linear-gradient(135deg,#fbbf24,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#s10 .tagline{font-size:22px;color:#a8a29e;margin-top:10px;letter-spacing:1px}
+#s10 .qr-area{
+  margin-top:40px;border:2px solid #3f3f46;border-radius:16px;
+  padding:24px 32px;display:flex;gap:32px;align-items:center;
+}
+#s10 .info-line{display:flex;flex-direction:column;gap:8px}
+#s10 .info-line span{font-size:15px;color:#78716c}
+#s10 .info-line strong{font-size:17px;color:#e7e5e4;font-family:monospace}
+#s10 .orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+#s10 .orb1{width:400px;height:400px;background:#92400e20;top:-80px;right:-100px}
+#s10 .orb2{width:300px;height:300px;background:#1d4ed820;bottom:-60px;left:-80px}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div class="deck">
+
+<!-- ═══════════════════════ Slide 1 — Cover ════════════════════════ -->
+<div class="slide active" id="s1">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div style="text-align:center;position:relative;z-index:1">
+    <div class="section-label" style="color:#57534e">Project Proposal · 2026</div>
+    <div class="logo">MotionTrack</div>
+    <div class="sub">即時單人姿態分析訓練系統</div>
+    <div class="divider" style="margin:24px auto"></div>
+    <p class="lead" style="max-width:600px;margin:0 auto;color:#a8a29e">
+      結合 MediaPipe AI 姿態偵測、射擊預設骨架比對、體能動作引導，<br>
+      打造全方位的訓練輔助平台。
+    </p>
+    <div class="chips">
+      <span class="chip">🎯 射擊姿勢訓練</span>
+      <span class="chip">💪 基礎體能訓練</span>
+      <span class="chip">🏥 長照／銀髮訓練</span>
+      <span class="chip">🤖 MediaPipe AI</span>
+    </div>
+    <div class="meta">React · TypeScript · Express · MediaPipe Pose Landmarker</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ Slide 2 — Problem ═══════════════════════ -->
+<div class="slide" id="s2">
+  <div style="width:100%">
+    <div class="section-label">問題背景 / Problem</div>
+    <h2 class="h2" style="color:#fef3c7;margin-bottom:8px">傳統訓練面臨的挑戰</h2>
+    <div class="divider"></div>
+    <div class="grid2" style="margin-top:24px">
+      <div class="card pain-card">
+        <div class="icon">🎯</div>
+        <h3>射擊姿勢難以標準化</h3>
+        <p>立射、跪射、臥射各姿態關節角度差異大，教官無法同時兼顧多位學員，姿勢錯誤難以即時糾正。</p>
+      </div>
+      <div class="card pain-card">
+        <div class="icon">💪</div>
+        <h3>體能動作正確性難驗證</h3>
+        <p>深蹲、伏地挺身等動作若姿勢錯誤，容易造成運動傷害。計次與時間記錄仰賴人工，效率低落。</p>
+      </div>
+      <div class="card pain-card">
+        <div class="icon">📊</div>
+        <h3>訓練數據缺乏系統化</h3>
+        <p>訓練紀錄依賴紙本或人工輸入，無法追蹤長期進步趨勢，也難以做到個人化訓練規劃。</p>
+      </div>
+      <div class="card pain-card">
+        <div class="icon">🏥</div>
+        <h3>銀髮族復健缺乏即時回饋</h3>
+        <p>銀髮族與長照族群的平衡與步態訓練，需要專業人員陪同，難以在無人監督下安全進行。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ Slide 3 — Solution ══════════════════════ -->
+<div class="slide" id="s3">
+  <div style="width:100%">
+    <div class="section-label">解決方案 / Solution</div>
+    <h2 class="h2" style="color:#fef3c7;margin-bottom:8px">MotionTrack 如何解決</h2>
+    <div class="divider"></div>
+    <div class="flow" style="margin-top:28px">
+      <div class="flow-step"><div class="num">①</div><div class="name">輸入卡號</div><div class="desc">條碼掃描快速識別</div></div>
+      <div class="arrow">→</div>
+      <div class="flow-step"><div class="num">②</div><div class="name">選擇訓練</div><div class="desc">三大類 / 多模式</div></div>
+      <div class="arrow">→</div>
+      <div class="flow-step"><div class="num">③</div><div class="name">AI 偵測</div><div class="desc">MediaPipe 33 關節</div></div>
+      <div class="arrow">→</div>
+      <div class="flow-step"><div class="num">④</div><div class="name">即時比對</div><div class="desc">角度＋預設骨架</div></div>
+      <div class="arrow">→</div>
+      <div class="flow-step"><div class="num">⑤</div><div class="name">儲存紀錄</div><div class="desc">資料庫長期追蹤</div></div>
+    </div>
+    <div class="grid3" style="margin-top:28px">
+      <div class="benefit">
+        <h4>🦴 預設姿態骨架</h4>
+        <p>射擊訓練即時疊加標準骨架，使學員直觀對比自身姿勢與標準姿態的差異。</p>
+      </div>
+      <div class="benefit">
+        <h4>🔁 動作引導計數</h4>
+        <p>體能訓練自動偵測動作相位（上 ↑ / 下 ↓），即時計次並給予文字指引。</p>
+      </div>
+      <div class="benefit">
+        <h4>🔐 隱私優先</h4>
+        <p>所有影像處理均在本機進行，不上傳任何伺服器，符合資安與隱私規範。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ Slide 4 — Features Overview ════════════ -->
+<div class="slide" id="s4">
+  <div style="width:100%">
+    <div class="section-label">核心功能 / Core Features</div>
+    <h2 class="h2" style="color:#fef3c7;margin-bottom:8px">三大訓練模組</h2>
+    <div class="divider"></div>
+    <div class="grid3" style="margin-top:28px">
+      <div class="feat highlight">
+        <div class="icon">🎯</div>
+        <h3>射擊姿勢訓練</h3>
+        <p style="color:#a8a29e">5 種射擊模式<br>即時關節角度監測<br><strong style="color:#fbbf24">預設骨架比對</strong><br>練習 ／ 測驗模式</p>
+      </div>
+      <div class="feat highlight">
+        <div class="icon">💪</div>
+        <h3>基礎體能訓練</h3>
+        <p style="color:#a8a29e">9 種動作模式<br>角度偵測自動計次<br><strong style="color:#fbbf24">動作相位引導</strong><br>時間 ＋ 次數記錄</p>
+      </div>
+      <div class="feat highlight">
+        <div class="icon">🏥</div>
+        <h3>長照／銀髮訓練</h3>
+        <p style="color:#a8a29e">8 種復健動作<br>坐站、踏步、平衡訓練<br><strong style="color:#fbbf24">動作引導計次</strong><br>練習 ／ 測驗模式</p>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="feat" style="display:flex;flex-direction:row;align-items:center;gap:16px;padding:18px 20px">
+        <div style="font-size:32px">📊</div>
+        <div>
+          <h3 style="font-size:16px;margin-bottom:4px">活動紀錄系統</h3>
+          <p style="font-size:13px;color:#78716c">每次訓練自動儲存：人員、模式、類型（體能／射擊／銀髮）、次數、時間，後台資料庫長期管理。</p>
+        </div>
+      </div>
+      <div class="feat" style="display:flex;flex-direction:row;align-items:center;gap:16px;padding:18px 20px">
+        <div style="font-size:32px">⚙️</div>
+        <div>
+          <h3 style="font-size:16px;margin-bottom:4px">個人化設定</h3>
+          <p style="font-size:13px;color:#78716c">骨架顏色、EMA 平滑度、角度警示範圍、鏡像模式、自動鎖定等全面可調。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ Slide 5 — Ghost Skeleton ════════════════ -->
+<div class="slide" id="s5">
+  <div style="width:100%">
+    <div class="section-label">射擊姿勢訓練 / Shooting Mode</div>
+    <h2 class="h2" style="color:#93c5fd;margin-bottom:6px">預設姿態骨架比對</h2>
+    <p class="body" style="margin-bottom:6px;font-size:16px">半透明<span style="color:#7dd3fc">藍色參考骨架</span>與<span style="color:#22c55e">偵測到的真實骨架</span>即時疊加，協助學員直觀對齊標準姿態。</p>
+    <div style="display:flex;gap:20px;align-items:center;margin-bottom:12px">
+      <div class="ghost-legend"><div class="ghost-line"></div>參考骨架（預設姿態）</div>
+      <div class="ghost-legend"><div class="real-line"></div>真實偵測骨架</div>
+    </div>
+    <div class="pose-grid">
+      <!-- 立射側面 -->
+      <div class="pose-card">
+        <svg class="stick" width="56" height="80" viewBox="0 0 56 80">
+          <g opacity=".45" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" fill="none">
+            <circle cx="28" cy="8" r="5" fill="#bae6fd" stroke="none"/>
+            <line x1="28" y1="13" x2="28" y2="38"/><!-- spine -->
+            <line x1="28" y1="18" x2="8" y2="24"/><!-- L arm fwd -->
+            <line x1="8" y1="24" x2="2" y2="26"/><!-- L forearm -->
+            <line x1="28" y1="18" x2="40" y2="28"/><!-- R arm tuck -->
+            <line x1="28" y1="38" x2="28" y2="58"/><!-- L leg -->
+            <line x1="28" y1="38" x2="30" y2="58"/><!-- R leg -->
+            <line x1="28" y1="58" x2="28" y2="76"/>
+            <line x1="30" y1="58" x2="30" y2="76"/>
+          </g>
+        </svg>
+        <h4>立射側面</h4>
+        <p>站立側身<br>步槍前伸</p>
+      </div>
+      <!-- 立射正面 -->
+      <div class="pose-card">
+        <svg class="stick" width="56" height="80" viewBox="0 0 56 80">
+          <g opacity=".45" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" fill="none">
+            <circle cx="28" cy="8" r="5" fill="#bae6fd" stroke="none"/>
+            <line x1="28" y1="13" x2="28" y2="38"/>
+            <line x1="28" y1="18" x2="18" y2="10"/><!-- L arm raised -->
+            <line x1="18" y1="10" x2="24" y2="6"/>
+            <line x1="28" y1="18" x2="38" y2="10"/><!-- R arm raised -->
+            <line x1="38" y1="10" x2="32" y2="6"/>
+            <line x1="28" y1="38" x2="24" y2="62"/>
+            <line x1="28" y1="38" x2="32" y2="62"/>
+            <line x1="24" y1="62" x2="23" y2="76"/>
+            <line x1="32" y1="62" x2="33" y2="76"/>
+          </g>
+        </svg>
+        <h4>立射正面</h4>
+        <p>站立正面<br>手槍舉至眼高</p>
+      </div>
+      <!-- 跪射側面 -->
+      <div class="pose-card">
+        <svg class="stick" width="56" height="80" viewBox="0 0 56 80">
+          <g opacity=".45" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" fill="none">
+            <circle cx="28" cy="16" r="5" fill="#bae6fd" stroke="none"/>
+            <line x1="28" y1="21" x2="28" y2="46"/>
+            <line x1="28" y1="27" x2="8" y2="32"/>
+            <line x1="8" y1="32" x2="2" y2="34"/>
+            <line x1="28" y1="27" x2="40" y2="36"/>
+            <line x1="28" y1="46" x2="22" y2="64"/><!-- front leg bent -->
+            <line x1="22" y1="64" x2="16" y2="76"/>
+            <line x1="28" y1="46" x2="36" y2="62"/><!-- rear knee down -->
+            <line x1="36" y1="62" x2="40" y2="76"/>
+          </g>
+        </svg>
+        <h4>跪射側面</h4>
+        <p>跪姿側身<br>步槍前伸</p>
+      </div>
+      <!-- 跪射正面 -->
+      <div class="pose-card">
+        <svg class="stick" width="56" height="80" viewBox="0 0 56 80">
+          <g opacity=".45" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" fill="none">
+            <circle cx="28" cy="16" r="5" fill="#bae6fd" stroke="none"/>
+            <line x1="28" y1="21" x2="28" y2="46"/>
+            <line x1="28" y1="27" x2="18" y2="19"/>
+            <line x1="18" y1="19" x2="24" y2="14"/>
+            <line x1="28" y1="27" x2="38" y2="19"/>
+            <line x1="38" y1="19" x2="32" y2="14"/>
+            <line x1="28" y1="46" x2="20" y2="64"/>
+            <line x1="20" y1="64" x2="14" y2="76"/>
+            <line x1="28" y1="46" x2="38" y2="62"/>
+            <line x1="38" y1="62" x2="44" y2="76"/>
+          </g>
+        </svg>
+        <h4>跪射正面</h4>
+        <p>跪姿正面<br>手槍舉至眼高</p>
+      </div>
+      <!-- 臥射 -->
+      <div class="pose-card">
+        <svg class="stick" width="56" height="80" viewBox="0 0 80 56" style="width:80px;height:56px">
+          <g opacity=".45" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" fill="none">
+            <circle cx="8" cy="28" r="5" fill="#bae6fd" stroke="none"/>
+            <line x1="13" y1="28" x2="50" y2="28"/><!-- horizontal spine -->
+            <line x1="18" y1="28" x2="4" y2="22"/><!-- arm fwd -->
+            <line x1="4" y1="22" x2="1" y2="20"/>
+            <line x1="50" y1="28" x2="66" y2="30"/><!-- L leg -->
+            <line x1="66" y1="30" x2="78" y2="31"/>
+            <line x1="50" y1="28" x2="66" y2="34"/><!-- R leg -->
+            <line x1="66" y1="34" x2="78" y2="35"/>
+          </g>
+        </svg>
+        <h4>臥射</h4>
+        <p>臥姿水平<br>步槍前伸</p>
+      </div>
+    </div>
+    <div class="card" style="background:#0d1520;border-color:#1e3a5f;margin-top:16px;padding:16px 20px;display:flex;gap:24px;align-items:flex-start">
+      <div>
+        <h4 style="font-size:14px;color:#93c5fd;margin-bottom:6px">🔧 技術實作</h4>
+        <p style="font-size:13px;color:#4b6a8a;line-height:1.6">預設骨架以 33 個正規化關節座標定義，在 Canvas 渲染時以 38% 透明度疊加於真實偵測骨架之前。每個射擊模式均有對應的參考座標資料，切換模式時即時更新。</p>
+      </div>
+      <div>
+        <h4 style="font-size:14px;color:#93c5fd;margin-bottom:6px">📐 角度監測</h4>
+        <p style="font-size:13px;color:#4b6a8a;line-height:1.6">左右兩側各顯示 5 個關節角度（肩、肘、髖、膝、踝），超出設定範圍時紅色警示，協助教官即時矯正學員姿勢。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ Slide 6 — Fitness Guidance ══════════════ -->
+<div class="slide" id="s6">
+  <div style="width:100%">
+    <div class="section-label">體能 ／ 銀髮訓練 / Fitness &amp; Elderly Mode</div>
+    <h2 class="h2" style="color:#86efac;margin-bottom:6px">動作引導與自動計次</h2>
+    <p class="body" style="font-size:15px;margin-bottom:10px">系統偵測關節角度進入「起始 ↓ / 完成 ✓」範圍時自動計次，畫面底部浮層即時顯示動作提示。<strong style="color:#86efac">體能訓練 9 種</strong>＋<strong style="color:#5eead4">銀髮訓練 8 種</strong>均支援。</p>
+    <div class="ex-grid">
+      <div class="ex-card">
+        <h4>💪 深蹲</h4>
+        <div class="phases">
+          <div class="phase phase-down"><div class="dot">↓</div><span>屈膝下蹲，大腿與地面平行，背部挺直</span></div>
+          <div class="phase phase-up"><div class="dot">✓</div><span>站直，膝蓋微彎勿鎖死</span></div>
+        </div>
+        <span class="joint">膝角</span>
+      </div>
+      <div class="ex-card">
+        <h4>💪 伏地挺身</h4>
+        <div class="phases">
+          <div class="phase phase-down"><div class="dot">↓</div><span>下壓至胸部接近地面，核心收緊</span></div>
+          <div class="phase phase-up"><div class="dot">✓</div><span>推起至雙臂完全伸直</span></div>
+        </div>
+        <span class="joint">肘角</span>
+      </div>
+      <div class="ex-card">
+        <h4>💪 平板撐高</h4>
+        <div class="phases">
+          <div class="phase phase-up"><div class="dot">⏱</div><span>計時模式：核心收緊，保持身體一直線</span></div>
+          <div class="phase phase-move"><div class="dot">↕</div><span>持續監測角度，偏差時紅色警示</span></div>
+        </div>
+        <span class="joint">髖角</span>
+      </div>
+      <div class="ex-card" style="border-color:#0d9488;background:#042f2e">
+        <h4 style="color:#5eead4">🏥 坐站訓練</h4>
+        <div class="phases">
+          <div class="phase phase-down"><div class="dot">↓</div><span>坐正，雙手扶膝，準備起身</span></div>
+          <div class="phase phase-up"><div class="dot">✓</div><span>完全站直，保持平衡</span></div>
+        </div>
+        <span class="joint" style="background:#0f3d3a;color:#2dd4bf;border-color:#0d9488">膝角</span>
+      </div>
+      <div class="ex-card" style="border-color:#0d9488;background:#042f2e">
+        <h4 style="color:#5eead4">🏥 原地踏步</h4>
+        <div class="phases">
+          <div class="phase phase-down"><div class="dot">↓</div><span>雙腳站穩，可扶椅背輔助</span></div>
+          <div class="phase phase-up"><div class="dot">✓</div><span>膝蓋抬至髖部高度，維持 1 秒再換腳</span></div>
+        </div>
+        <span class="joint" style="background:#0f3d3a;color:#2dd4bf;border-color:#0d9488">膝角</span>
+      </div>
+      <div class="ex-card" style="border-color:#0d9488;background:#042f2e">
+        <h4 style="color:#5eead4">🏥 踝關節活動 ／ 平衡站立</h4>
+        <div class="phases">
+          <div class="phase phase-down"><div class="dot">↓</div><span>腳跟著地，腳尖翹起（背屈）</span></div>
+          <div class="phase phase-up"><div class="dot">✓</div><span>踮起腳尖（蹠屈）；或計時靜態平衡</span></div>
+        </div>
+        <span class="joint" style="background:#0f3d3a;color:#2dd4bf;border-color:#0d9488">踝角 ／ 膝角</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ Slide 7 — Tech Stack ════════════════════ -->
+<div class="slide" id="s7">
+  <div style="width:100%">
+    <div class="section-label">技術架構 / Tech Stack</div>
+    <h2 class="h2" style="color:#fef3c7;margin-bottom:8px">系統技術架構</h2>
+    <div class="divider"></div>
+    <div class="arch">
+      <div class="layer frontend">
+        <h3 style="color:#fbbf24">🖥 前端</h3>
+        <ul>
+          <li>React 18 + TypeScript</li>
+          <li>Vite 6（HMR 開發伺服器）</li>
+          <li>Tailwind CSS（暖白色系主題）</li>
+          <li>Lucide React（圖示）</li>
+          <li>Canvas 2D API（骨架繪製）</li>
+        </ul>
+      </div>
+      <div class="layer backend">
+        <h3 style="color:#60a5fa">⚙️ 後端</h3>
+        <ul>
+          <li>Node.js + Express</li>
+          <li>Port 3001（REST API）</li>
+          <li>POST /api/angles（角度計算）</li>
+          <li>GET/POST /api/sessions（紀錄）</li>
+          <li>GET /api/users（人員資料）</li>
+        </ul>
+      </div>
+      <div class="layer ai">
+        <h3 style="color:#c084fc">🤖 AI 引擎</h3>
+        <ul>
+          <li>MediaPipe Pose Landmarker</li>
+          <li>33 關節點 GPU 加速</li>
+          <li>EMA 平滑濾波（α=0.4）</li>
+          <li>100ms 角度更新間隔</li>
+          <li>預設骨架 Canvas 疊加</li>
+        </ul>
+      </div>
+      <div class="layer data">
+        <h3 style="color:#4ade80">🗄 資料</h3>
+        <ul>
+          <li>SQLite（本機資料庫）</li>
+          <li>使用者 ／ 卡號 管理</li>
+          <li>訓練紀錄長期儲存</li>
+          <li>localStorage（個人設定）</li>
+          <li>無雲端上傳，全本機運行</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="background:#161412;border-color:#3f3f46;margin-top:20px;padding:16px 20px">
+      <p style="font-size:13px;color:#78716c;line-height:1.6">
+        <strong style="color:#fbbf24">效能優化</strong>：fetch 與 requestAnimationFrame 完全解耦，避免網路請求阻塞畫面渲染；
+        useCallback 穩定 React callback 參考，防止攝影機無效重啟；
+        useRef 避免 setInterval 閉包過時問題。
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ Slide 8 — UI Flow ═══════════════════════ -->
+<div class="slide" id="s8">
+  <div style="width:100%">
+    <div class="section-label">使用流程 / User Flow</div>
+    <h2 class="h2" style="color:#fef3c7;margin-bottom:8px">操作動線設計</h2>
+    <div class="divider"></div>
+    <div style="display:flex;gap:24px;margin-top:24px;align-items:flex-start">
+      <!-- Flow column -->
+      <div class="flow-col" style="flex:1">
+        <div class="flow-box">
+          <h4>① 首頁 — 身份確認</h4>
+          <p>輸入卡號（可用條碼掃描器），系統自動帶出姓名、教官名稱，確認無誤後解鎖訓練選單。</p>
+        </div>
+        <div class="down-arrow">↓</div>
+        <div class="flow-box">
+          <h4>② 訓練目錄選擇</h4>
+          <p>從三大類別（體能 ／ 射擊 ／ 銀髮）中選擇，未開放項目標示「即將推出」並不可點選。</p>
+        </div>
+        <div class="down-arrow">↓</div>
+        <div class="flow-box">
+          <h4>③ 模式 ＋ 課程類型配置</h4>
+          <p>選擇細部模式（如「跪射側面」、「深蹲」），再選練習或測驗，確認後才進入攝影畫面。</p>
+        </div>
+        <div class="down-arrow">↓</div>
+        <div class="flow-box">
+          <h4>④ 即時姿態分析</h4>
+          <p>攝影機啟動後 AI 即時偵測，射擊模式顯示參考骨架，體能模式顯示動作引導與計次。</p>
+        </div>
+        <div class="down-arrow">↓</div>
+        <div class="flow-box">
+          <h4>⑤ 儲存紀錄</h4>
+          <p>訓練結束後點選「儲存紀錄」，將時間、次數、模式資訊存入資料庫，可於活動紀錄查閱。</p>
+        </div>
+      </div>
+      <!-- Mock screen -->
+      <div style="display:flex;flex-direction:column;gap:16px;flex-shrink:0">
+        <div class="screen-wrap">
+          <div style="font-size:10px;color:#57534e;margin-bottom:4px">首頁 — 卡號輸入</div>
+          <div class="s-bar" style="width:70%;height:10px"></div>
+          <div style="height:6px"></div>
+          <div class="s-btn active" style="height:32px;border-radius:8px"></div>
+          <div class="s-row" style="margin-top:6px">
+            <div class="s-btn active"></div>
+            <div class="s-btn"></div>
+          </div>
+          <div class="s-btn" style="margin-top:4px"></div>
+        </div>
+        <div class="screen-wrap">
+          <div style="font-size:10px;color:#57534e;margin-bottom:4px">射擊訓練 — 攝影畫面</div>
+          <div class="s-cam">
+            <svg width="50" height="70" viewBox="0 0 50 70">
+              <g opacity=".5" stroke="#7dd3fc" stroke-width="1.8" fill="none">
+                <circle cx="25" cy="8" r="5" fill="#bae6fd" stroke="none"/>
+                <line x1="25" y1="13" x2="25" y2="35"/>
+                <line x1="25" y1="20" x2="8" y2="25"/>
+                <line x1="8" y1="25" x2="2" y2="27"/>
+                <line x1="25" y1="20" x2="36" y2="28"/>
+                <line x1="25" y1="35" x2="24" y2="55"/>
+                <line x1="25" y1="35" x2="26" y2="55"/>
+                <line x1="24" y1="55" x2="23" y2="68"/>
+                <line x1="26" y1="55" x2="27" y2="68"/>
+              </g>
+              <g opacity=".9" stroke="#22c55e" stroke-width="1.5" fill="none">
+                <circle cx="24" cy="9" r="4" fill="#86efac" stroke="none"/>
+                <line x1="24" y1="13" x2="26" y2="36"/>
+                <line x1="26" y1="20" x2="9" y2="26"/>
+                <line x1="9" y1="26" x2="3" y2="30"/>
+                <line x1="26" y1="20" x2="37" y2="30"/>
+                <line x1="26" y1="36" x2="23" y2="56"/>
+                <line x1="26" y1="36" x2="28" y2="56"/>
+                <line x1="23" y1="56" x2="22" y2="69"/>
+                <line x1="28" y1="56" x2="29" y2="69"/>
+              </g>
+            </svg>
+          </div>
+          <div class="s-row" style="margin-top:4px">
+            <div style="flex:1;height:20px;border-radius:4px;background:#0d1520;border:1px solid #1e3a5f"></div>
+            <div style="flex:1;height:20px;border-radius:4px;background:#0d1520;border:1px solid #1e3a5f"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ Slide 9 — Roadmap ═══════════════════════ -->
+<div class="slide" id="s9">
+  <div style="width:100%">
+    <div class="section-label">未來展望 / Roadmap</div>
+    <h2 class="h2" style="color:#fef3c7;margin-bottom:8px">後續發展規劃</h2>
+    <div class="divider"></div>
+    <div class="roadmap">
+      <div class="rm-item">
+        <div class="phase-badge ph1">Phase<br>1</div>
+        <div>
+          <h4>長照／銀髮訓練模組</h4>
+          <p>完成第三大訓練類別，涵蓋平衡感訓練、步態評估、基礎復健動作即時分析。</p>
+        </div>
+      </div>
+      <div class="rm-item">
+        <div class="phase-badge ph1">Phase<br>1</div>
+        <div>
+          <h4>角度偏差視覺化</h4>
+          <p>在畫面上以顏色梯度標示各關節與標準姿態的角度偏差量，提供更直觀的矯正回饋。</p>
+        </div>
+      </div>
+      <div class="rm-item">
+        <div class="phase-badge ph2">Phase<br>2</div>
+        <div>
+          <h4>多人同時偵測</h4>
+          <p>支援一個畫面中同時追蹤多位訓練者，適合小組訓練場景及教官同步監看。</p>
+        </div>
+      </div>
+      <div class="rm-item">
+        <div class="phase-badge ph2">Phase<br>2</div>
+        <div>
+          <h4>訓練報告生成</h4>
+          <p>根據歷史訓練紀錄自動生成圖表報告，分析個人進步趨勢並提出訓練建議。</p>
+        </div>
+      </div>
+      <div class="rm-item">
+        <div class="phase-badge ph3">Phase<br>3</div>
+        <div>
+          <h4>AI 自動評分</h4>
+          <p>透過機器學習模型對射擊姿勢進行綜合評分，超越規則式角度判斷，提供更全面的姿態評估。</p>
+        </div>
+      </div>
+      <div class="rm-item">
+        <div class="phase-badge ph3">Phase<br>3</div>
+        <div>
+          <h4>雲端管理後台</h4>
+          <p>建立 Web 管理介面，教官可跨裝置查閱學員訓練歷程，並進行課程排程管理。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ Slide 10 — Closing ══════════════════════ -->
+<div class="slide" id="s10">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div style="text-align:center;position:relative;z-index:1">
+    <div class="section-label" style="color:#57534e">Thank You</div>
+    <div class="logo">MotionTrack</div>
+    <div class="tagline">即時姿態分析 · 射擊骨架比對 · 體能與銀髮動作引導</div>
+    <div class="divider" style="margin:24px auto"></div>
+    <div class="qr-area" style="justify-content:center">
+      <div class="info-line">
+        <span>GitHub Repository</span>
+        <strong>github.com/mumonth-cmd/TWCSUEE</strong>
+      </div>
+      <div style="width:1px;height:48px;background:#3f3f46"></div>
+      <div class="info-line">
+        <span>啟動方式</span>
+        <strong>雙擊 start.bat</strong>
+      </div>
+      <div style="width:1px;height:48px;background:#3f3f46"></div>
+      <div class="info-line">
+        <span>系統版本</span>
+        <strong>v1.1 · 2026-03</strong>
+      </div>
+    </div>
+    <p style="margin-top:32px;font-size:15px;color:#57534e">所有影像處理均在本機進行，不上傳任何伺服器</p>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- ─── Navigation bar ─── -->
+<div id="nav">
+  <button id="btn-prev" title="上一頁 (←)">‹</button>
+  <span id="slide-num">1 / 10</span>
+  <button id="btn-next" title="下一頁 (→)">›</button>
+  <button id="btn-fs" title="全螢幕 (F)" style="font-size:16px;margin-left:8px">⛶</button>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+const total = slides.length;
+let cur = 0;
+
+function go(n) {
+  slides[cur].classList.remove('active');
+  cur = (n + total) % total;
+  slides[cur].classList.add('active');
+  document.getElementById('slide-num').textContent = `${cur + 1} / ${total}`;
+  document.getElementById('progress').style.width = `${((cur + 1) / total) * 100}%`;
+}
+
+document.getElementById('btn-prev').addEventListener('click', () => go(cur - 1));
+document.getElementById('btn-next').addEventListener('click', () => go(cur + 1));
+document.getElementById('btn-fs').addEventListener('click', () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                    { e.preventDefault(); go(cur - 1); }
+  if (e.key === 'f' || e.key === 'F') {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+});
+
+// Touch swipe
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend',   e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) go(dx < 0 ? cur + 1 : cur - 1);
+}, { passive: true });
+
+// Init progress bar
+go(0);
+</script>
+</body>
+</html>

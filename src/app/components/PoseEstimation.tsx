@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { PoseLandmarker, FilesetResolver, DrawingUtils } from '@mediapipe/tasks-vision';
 import { CameraOff, Loader2 } from 'lucide-react';
+import type { GhostPt } from '../data/ghostSkeletons';
 
 export interface Angles {
   shoulder: number;
@@ -10,16 +11,40 @@ export interface Angles {
   ankle: number;
 }
 
+// Body-only connections (skip face landmarks 0-10)
+const BODY_CONNECTIONS: Array<{ start: number; end: number }> = [
+  { start: 11, end: 12 }, { start: 11, end: 23 }, { start: 12, end: 24 }, { start: 23, end: 24 },
+  { start: 11, end: 13 }, { start: 13, end: 15 }, { start: 12, end: 14 }, { start: 14, end: 16 },
+  { start: 23, end: 25 }, { start: 25, end: 27 }, { start: 24, end: 26 }, { start: 26, end: 28 },
+  { start: 15, end: 17 }, { start: 16, end: 18 },
+  { start: 27, end: 29 }, { start: 28, end: 30 },
+];
+
 interface PoseEstimationProps {
   onPermissionDenied: () => void;
   isActive: boolean;
   onAnglesUpdate: (left: Angles | null, right: Angles | null) => void;
+  mirror?: boolean;
+  linewidth?: number;
+  showJoints?: boolean;
+  emaEnabled?: boolean;
+  emaAlpha?: number;   // 1-9 (divide by 10 to get 0.1-0.9)
+  skeletonColor?: string;
+  /** Reference posture skeleton drawn as a semi-transparent ghost overlay */
+  ghostLandmarks?: GhostPt[] | null;
 }
 
 export const PoseEstimation: React.FC<PoseEstimationProps> = ({
   onPermissionDenied,
   isActive,
   onAnglesUpdate,
+  mirror = true,
+  linewidth = 2,
+  showJoints = true,
+  emaEnabled = true,
+  emaAlpha = 4,
+  skeletonColor = '#22c55e',
+  ghostLandmarks = null,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -29,19 +54,27 @@ export const PoseEstimation: React.FC<PoseEstimationProps> = ({
   const streamRef = useRef<MediaStream | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const isActiveRef = useRef(isActive);
+  // Settings refs — updated on prop changes, read in render loop without recreating it
+  const linewidthRef = useRef(linewidth);
+  const showJointsRef = useRef(showJoints);
+  const emaEnabledRef = useRef(emaEnabled);
+  const emaAlphaRef = useRef(emaAlpha);
+  const skeletonColorRef = useRef(skeletonColor);
+  const ghostLandmarksRef = useRef(ghostLandmarks);
   // Latest landmarks snapshot — written by render loop, read by API interval
   const latestLandmarksRef = useRef<Array<{ x: number; y: number; z: number }> | null>(null);
   const smoothedLandmarksRef = useRef<Array<{ x: number; y: number; z: number; visibility: number }> | null>(null);
   const pendingRequestRef = useRef<boolean>(false);
   const onAnglesUpdateRef = useRef(onAnglesUpdate);
 
-  useEffect(() => {
-    isActiveRef.current = isActive;
-  }, [isActive]);
-
-  useEffect(() => {
-    onAnglesUpdateRef.current = onAnglesUpdate;
-  }, [onAnglesUpdate]);
+  useEffect(() => { isActiveRef.current = isActive; }, [isActive]);
+  useEffect(() => { onAnglesUpdateRef.current = onAnglesUpdate; }, [onAnglesUpdate]);
+  useEffect(() => { linewidthRef.current = linewidth; }, [linewidth]);
+  useEffect(() => { showJointsRef.current = showJoints; }, [showJoints]);
+  useEffect(() => { emaEnabledRef.current = emaEnabled; }, [emaEnabled]);
+  useEffect(() => { emaAlphaRef.current = emaAlpha; }, [emaAlpha]);
+  useEffect(() => { skeletonColorRef.current = skeletonColor; }, [skeletonColor]);
+  useEffect(() => { ghostLandmarksRef.current = ghostLandmarks; }, [ghostLandmarks]);
 
   // Suppress harmless MediaPipe WebGL warnings
   useEffect(() => {
@@ -111,12 +144,39 @@ export const PoseEstimation: React.FC<PoseEstimationProps> = ({
       ctx.save();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+      // ── Ghost reference skeleton ────────────────────────────
+      const ghost = ghostLandmarksRef.current;
+      if (ghost && ghost.length >= 33) {
+        ctx.save();
+        ctx.globalAlpha = 0.38;
+        ctx.strokeStyle = '#7dd3fc';   // sky-300
+        ctx.lineWidth = linewidthRef.current + 1.5;
+        ctx.lineCap = 'round';
+        for (const { start, end } of BODY_CONNECTIONS) {
+          const a = ghost[start], b = ghost[end];
+          if (!a || !b) continue;
+          ctx.beginPath();
+          ctx.moveTo(a.x * canvas.width, a.y * canvas.height);
+          ctx.lineTo(b.x * canvas.width, b.y * canvas.height);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#bae6fd';     // sky-200
+        for (let i = 11; i <= 28; i++) {
+          const lm = ghost[i];
+          if (!lm) continue;
+          ctx.beginPath();
+          ctx.arc(lm.x * canvas.width, lm.y * canvas.height, 7, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
       const startTimeMs = performance.now();
       const results = landmarkerRef.current.detectForVideo(video, startTimeMs);
 
       if (results.landmarks && results.landmarks.length > 0) {
         const raw = results.landmarks[0];
-        const ALPHA = 0.4; // 0=最平滑, 1=無平滑
+        const ALPHA = emaEnabledRef.current ? emaAlphaRef.current / 10 : 1;
 
         // EMA 平滑：第一幀直接採用，之後混合新舊座標
         if (!smoothedLandmarksRef.current || smoothedLandmarksRef.current.length !== raw.length) {
@@ -135,21 +195,23 @@ export const PoseEstimation: React.FC<PoseEstimationProps> = ({
 
         // Draw skeleton
         drawingUtils.drawConnectors(lm, PoseLandmarker.POSE_CONNECTIONS, {
-          color: '#fde68a',
-          lineWidth: 4,
+          color: skeletonColorRef.current,
+          lineWidth: linewidthRef.current,
         });
 
         // Draw keypoints
-        for (const landmark of lm) {
-          const x = landmark.x * canvas.width;
-          const y = landmark.y * canvas.height;
-          ctx.beginPath();
-          ctx.arc(x, y, 6, 0, 2 * Math.PI);
-          ctx.fillStyle = '#f97316';
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = '#fde68a';
-          ctx.stroke();
+        if (showJointsRef.current) {
+          for (const landmark of lm) {
+            const x = landmark.x * canvas.width;
+            const y = landmark.y * canvas.height;
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, 2 * Math.PI);
+            ctx.fillStyle = '#f97316';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = skeletonColorRef.current;
+            ctx.stroke();
+          }
         }
 
         // Store smoothed landmarks for the API interval
@@ -251,14 +313,14 @@ export const PoseEstimation: React.FC<PoseEstimationProps> = ({
       <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
         <video
           ref={videoRef}
-          className="absolute inset-0 w-full h-full object-cover -scale-x-100 opacity-60 pointer-events-none"
+          className={`absolute inset-0 w-full h-full object-cover opacity-60 pointer-events-none${mirror ? ' -scale-x-100' : ''}`}
           autoPlay
           playsInline
           muted
         />
         <canvas
           ref={canvasRef}
-          className="absolute inset-0 w-full h-full object-cover -scale-x-100 pointer-events-none z-10"
+          className={`absolute inset-0 w-full h-full object-cover pointer-events-none z-10${mirror ? ' -scale-x-100' : ''}`}
         />
       </div>
     </div>

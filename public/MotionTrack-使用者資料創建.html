@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotionTrack — 新增使用者</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #2c2c2c;
+      background: #fafaf9;
+      min-height: 100vh;
+    }
+
+    /* ── Top Bar ── */
+    .topbar {
+      background: #1c1917;
+      color: #e7e5e4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fbbf24;
+      letter-spacing: 2px;
+    }
+    .topbar-brand .dot {
+      width: 8px; height: 8px;
+      background: #d97706;
+      border-radius: 50%;
+    }
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #a8a29e;
+    }
+    .topbar-nav span { cursor: pointer; }
+    .topbar-nav span:hover { color: #fbbf24; }
+    .topbar-nav .sep { color: #44403c; }
+
+    /* ── Page wrapper ── */
+    .page {
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px 60px;
+    }
+
+    .form-shell {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    /* ── Page title ── */
+    .page-head {
+      margin-bottom: 28px;
+    }
+    .page-head h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1c1917;
+      margin-bottom: 4px;
+    }
+    .page-head p {
+      font-size: 13px;
+      color: #78716c;
+    }
+
+    /* ── Step indicator ── */
+    .steps-bar {
+      display: flex;
+      align-items: center;
+      margin-bottom: 32px;
+      gap: 0;
+    }
+    .step-dot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      position: relative;
+    }
+    .step-dot::after {
+      content: '';
+      position: absolute;
+      top: 15px;
+      left: calc(50% + 16px);
+      right: calc(-50% + 16px);
+      height: 2px;
+      background: #e7e5e4;
+    }
+    .step-dot:last-child::after { display: none; }
+    .step-dot.done::after { background: #d97706; }
+    .step-circle {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      background: #e7e5e4;
+      color: #a8a29e;
+      position: relative;
+      z-index: 1;
+      transition: background 0.2s, color 0.2s;
+    }
+    .step-dot.active .step-circle {
+      background: #d97706;
+      color: #fff;
+      box-shadow: 0 0 0 4px rgba(217,119,6,0.2);
+    }
+    .step-dot.done .step-circle {
+      background: #92400e;
+      color: #fff;
+    }
+    .step-label {
+      font-size: 11px;
+      color: #a8a29e;
+      white-space: nowrap;
+    }
+    .step-dot.active .step-label { color: #d97706; font-weight: 600; }
+    .step-dot.done .step-label  { color: #92400e; }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border: 1px solid #e7e5e4;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid #f5f5f4;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-header .icon { font-size: 18px; }
+    .card-header h2 { font-size: 15px; font-weight: 700; color: #292524; }
+    .card-body { padding: 24px; }
+
+    /* ── Field grid ── */
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 24px;
+    }
+    .field-grid .full { grid-column: 1 / -1; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #44403c;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .field label .req {
+      color: #ef4444;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .field label .opt {
+      font-size: 11px;
+      font-weight: 400;
+      color: #a8a29e;
+      margin-left: 2px;
+    }
+
+    /* ── Inputs ── */
+    .input {
+      border: 1.5px solid #e7e5e4;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #292524;
+      background: #fafaf9;
+      width: 100%;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .input:focus {
+      outline: none;
+      border-color: #d97706;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(217,119,6,0.15);
+    }
+    .input::placeholder { color: #c7c3c0; }
+    .input.error { border-color: #ef4444; }
+    .input.error:focus { box-shadow: 0 0 0 3px rgba(239,68,68,0.15); }
+
+    select.input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2378716c' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      cursor: pointer;
+    }
+
+    /* ── Gender radio cards ── */
+    .gender-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+    .gender-card {
+      border: 1.5px solid #e7e5e4;
+      border-radius: 8px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .gender-card:hover { border-color: #d97706; background: #fef9f0; }
+    .gender-card input { display: none; }
+    .gender-card.selected {
+      border-color: #d97706;
+      background: #fef3c7;
+    }
+    .gender-card .gender-icon { font-size: 26px; margin-bottom: 4px; }
+    .gender-card .gender-label { font-size: 13px; font-weight: 600; color: #44403c; }
+    .gender-card.selected .gender-label { color: #92400e; }
+
+    /* ── Input with unit suffix ── */
+    .input-unit {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #e7e5e4;
+      border-radius: 8px;
+      background: #fafaf9;
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-unit:focus-within {
+      border-color: #d97706;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(217,119,6,0.15);
+    }
+    .input-unit input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #292524;
+      outline: none;
+    }
+    .input-unit input::placeholder { color: #c7c3c0; }
+    .input-unit .unit {
+      padding: 0 14px;
+      font-size: 13px;
+      color: #a8a29e;
+      background: #f5f5f4;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      border-left: 1px solid #e7e5e4;
+      white-space: nowrap;
+    }
+
+    /* ── Input with scan icon ── */
+    .input-scan {
+      position: relative;
+    }
+    .input-scan .input { padding-right: 44px; }
+    .input-scan .scan-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      color: #a8a29e;
+      padding: 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+    }
+    .input-scan .scan-btn:hover { color: #d97706; }
+
+    /* ── Hint text ── */
+    .hint {
+      font-size: 11.5px;
+      color: #a8a29e;
+      margin-top: -2px;
+    }
+    .hint.error { color: #ef4444; }
+
+    /* ── BMI display ── */
+    .bmi-result {
+      background: #fef9f0;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 4px;
+    }
+    .bmi-val {
+      font-size: 26px;
+      font-weight: 700;
+      color: #92400e;
+      min-width: 60px;
+    }
+    .bmi-label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .bmi-desc { font-size: 12px; color: #78716c; }
+
+    /* ── Divider ── */
+    .divider { border: none; border-top: 1px solid #f0ede9; margin: 4px 0; }
+
+    /* ── Action row ── */
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s, opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: #d97706; color: #fff; }
+    .btn-primary:hover { background: #b45309; }
+    .btn-secondary { background: #f5f5f4; color: #57534e; border: 1px solid #e7e5e4; }
+    .btn-secondary:hover { background: #e7e5e4; }
+    .btn-ghost { background: transparent; color: #78716c; }
+    .btn-ghost:hover { color: #292524; }
+    .btn-lg { padding: 13px 32px; font-size: 15px; }
+
+    /* ── Success overlay ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+    }
+    .overlay.show { display: flex; }
+    .dialog {
+      background: #fff;
+      border-radius: 14px;
+      padding: 36px 40px;
+      text-align: center;
+      max-width: 360px;
+      width: 90%;
+      animation: pop 0.25s ease;
+    }
+    @keyframes pop {
+      from { transform: scale(0.88); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+    .dialog .big-icon { font-size: 52px; margin-bottom: 12px; }
+    .dialog h2 { font-size: 20px; font-weight: 700; color: #1c1917; margin-bottom: 8px; }
+    .dialog p { font-size: 13px; color: #78716c; margin-bottom: 24px; }
+    .dialog-card-id {
+      background: #fef3c7;
+      border: 1.5px dashed #d97706;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #92400e;
+      letter-spacing: 3px;
+      margin-bottom: 24px;
+    }
+    .dialog-btns { display: flex; gap: 10px; justify-content: center; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: #1c1917; color: #e7e5e4;
+      padding: 12px 20px; border-radius: 8px;
+      font-size: 13px; display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      opacity: 0; transform: translateY(10px);
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none; z-index: 300;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast .t-icon { font-size: 16px; }
+  </style>
+</head>
+<body>
+
+<!-- ── Top Bar ── -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <span class="dot"></span>
+    MotionTrack
+  </div>
+  <div class="topbar-nav">
+    <span onclick="location.href='/'" style="cursor:pointer">使用者管理</span>
+    <span class="sep">›</span>
+    <span style="color:#fbbf24">新增使用者</span>
+    <span class="sep">｜</span>
+    <span onclick="location.href='MotionTrack-使用者設定.html'" style="cursor:pointer">⚙ 設定</span>
+  </div>
+</div>
+
+<div class="page">
+  <div class="form-shell">
+
+    <!-- Page head -->
+    <div class="page-head">
+      <h1>新增使用者資料</h1>
+      <p>填寫完整資料後，系統將建立訓練員檔案並儲存訓練員資料</p>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps-bar">
+      <div class="step-dot active" id="sdot-1">
+        <div class="step-circle">1</div>
+        <div class="step-label">基本資料</div>
+      </div>
+      <div class="step-dot" id="sdot-2">
+        <div class="step-circle">2</div>
+        <div class="step-label">身體數據</div>
+      </div>
+      <div class="step-dot" id="sdot-3">
+        <div class="step-circle">3</div>
+        <div class="step-label">確認送出</div>
+      </div>
+    </div>
+
+    <!-- ══ Step 1：基本資料 ══ -->
+    <div id="step-1">
+
+      <div class="card">
+        <div class="card-header">
+          <span class="icon">🪪</span>
+          <h2>識別資訊</h2>
+        </div>
+        <div class="card-body">
+          <div class="field-grid">
+
+            <!-- 姓名 -->
+            <div class="field full">
+              <label>姓名 <span class="req">*</span></label>
+              <input class="input" id="f-name" type="text" placeholder="請輸入中文全名" maxlength="20"
+                oninput="updatePreview()">
+              <span class="hint" id="h-name"></span>
+            </div>
+
+            <!-- 卡號 -->
+            <div class="field">
+              <label>卡號 <span class="req">*</span>
+                <span class="opt">（條碼掃描器可直接輸入）</span>
+              </label>
+              <div class="input-scan">
+                <input class="input" id="f-card" type="text" placeholder="如：0123456789"
+                  maxlength="10" oninput="validateCard()" inputmode="numeric" pattern="[0-9]*">
+                <button class="scan-btn" title="模擬掃描" onclick="mockScan()">⊡</button>
+              </div>
+              <span class="hint" id="h-card"></span>
+            </div>
+
+            <!-- 編號 -->
+            <div class="field">
+              <label>編號
+                <span class="opt">（可自訂，留空自動產生）</span>
+              </label>
+              <input class="input" id="f-id" type="text" placeholder="留空將由系統自動指派"
+                maxlength="20" oninput="validateId()">
+              <span class="hint" id="h-id"></span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="icon">👤</span>
+          <h2>性別</h2>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <div class="gender-group" id="gender-group">
+              <label class="gender-card selected" onclick="selectGender(this,'M')">
+                <input type="radio" name="gender" value="M" checked>
+                <div class="gender-icon">♂️</div>
+                <div class="gender-label">男性</div>
+              </label>
+              <label class="gender-card" onclick="selectGender(this,'F')">
+                <input type="radio" name="gender" value="F">
+                <div class="gender-icon">♀️</div>
+                <div class="gender-label">女性</div>
+              </label>
+              <label class="gender-card" onclick="selectGender(this,'X')">
+                <input type="radio" name="gender" value="X">
+                <div class="gender-icon">⚧</div>
+                <div class="gender-label">不指定</div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-ghost" onclick="window.history.back()">← 返回</button>
+        <button class="btn btn-primary btn-lg" onclick="goStep2()">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- ══ Step 2：身體數據 ══ -->
+    <div id="step-2" style="display:none">
+
+      <div class="card">
+        <div class="card-header">
+          <span class="icon">📏</span>
+          <h2>身體數據</h2>
+        </div>
+        <div class="card-body">
+          <div class="field-grid">
+
+            <!-- 生日 -->
+            <div class="field full">
+              <label>生日 <span class="req">*</span></label>
+              <div style="display:flex;align-items:center;gap:12px">
+                <input class="input" type="date" id="f-birthday"
+                  style="flex:1" oninput="onBirthdayChange()">
+                <div id="age-badge" style="display:none;background:#fef3c7;border:1px solid #fde68a;
+                  border-radius:6px;padding:6px 14px;white-space:nowrap;font-size:13px;color:#92400e;font-weight:600">
+                </div>
+              </div>
+              <span class="hint" id="h-birthday"></span>
+            </div>
+
+            <!-- 身高 -->
+            <div class="field">
+              <label>身高 <span class="req">*</span></label>
+              <div class="input-unit">
+                <input type="number" id="f-height" placeholder="例：170" min="50" max="250"
+                  oninput="calcBMI()">
+                <span class="unit">cm</span>
+              </div>
+            </div>
+
+            <!-- 體重 -->
+            <div class="field">
+              <label>體重 <span class="req">*</span></label>
+              <div class="input-unit">
+                <input type="number" id="f-weight" placeholder="例：65.0" min="1" max="300" step="0.1"
+                  oninput="calcBMI()">
+                <span class="unit">kg</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- BMI -->
+          <div style="margin-top:20px">
+            <div class="field">
+              <label>BMI 自動計算</label>
+              <div class="bmi-result" id="bmi-result">
+                <div class="bmi-val" id="bmi-val">—</div>
+                <div>
+                  <div class="bmi-label" id="bmi-label" style="color:#a8a29e">請先填寫身高與體重</div>
+                  <div class="bmi-desc" id="bmi-desc"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="icon">📝</span>
+          <h2>備註</h2>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label>備註 <span class="opt">（選填）</span></label>
+            <textarea class="input" id="f-note" rows="3"
+              placeholder="例：左膝舊傷、需特別注意肩關節…"
+              style="resize:vertical;min-height:72px"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-secondary" onclick="goStep(1)">← 上一步</button>
+        <button class="btn btn-primary btn-lg" onclick="goStep3()">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- ══ Step 3：確認送出 ══ -->
+    <div id="step-3" style="display:none">
+
+      <div class="card">
+        <div class="card-header">
+          <span class="icon">✅</span>
+          <h2>確認資料</h2>
+        </div>
+        <div class="card-body">
+          <table id="review-table" style="width:100%;border-collapse:collapse;font-size:14px">
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:#fde68a">
+        <div class="card-body" style="display:flex;align-items:flex-start;gap:14px;padding:16px 20px">
+          <span style="font-size:20px;flex-shrink:0">⚠️</span>
+          <div>
+            <div style="font-weight:700;color:#92400e;margin-bottom:2px">送出前請確認</div>
+            <div style="font-size:13px;color:#78716c">資料送出後，卡號與編號將無法修改。如需變更，請聯絡系統管理員。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-secondary" onclick="goStep(2)">← 上一步</button>
+        <button class="btn btn-primary btn-lg" onclick="submitForm()">✓ 確認新增</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Success Dialog ── -->
+<div class="overlay" id="overlay">
+  <div class="dialog">
+    <div class="big-icon">🎉</div>
+    <h2>使用者建立成功</h2>
+    <p>已成功新增訓練員資料，以下為指派卡號：</p>
+    <div class="dialog-card-id" id="confirm-card-id">A001234</div>
+    <p style="font-size:12px;color:#a8a29e;margin-bottom:20px">請將此卡號列印或貼於訓練員識別卡背面</p>
+    <div class="dialog-btns">
+      <button class="btn btn-secondary" onclick="addAnother()">再新增一位</button>
+      <button class="btn btn-primary" onclick="goList()">查看使用者列表</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast">
+  <span class="t-icon" id="toast-icon">⚠️</span>
+  <span id="toast-msg">錯誤訊息</span>
+</div>
+
+<script>
+  let gender = 'M';
+
+
+  /* ── Gender ── */
+  function selectGender(el, val) {
+    gender = val;
+    document.querySelectorAll('.gender-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    el.querySelector('input').checked = true;
+  }
+
+  /* ── Mock barcode scan ── */
+  function mockScan() {
+    const n = String(Math.floor(Math.random() * 9000000000) + 1000000000); // 10 碼數字
+    document.getElementById('f-card').value = n;
+    validateCard();
+    showToast('✅', '已模擬掃描卡號');
+  }
+
+  /* ── Validation helpers ── */
+  function setHint(id, msg, isError) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = 'hint' + (isError ? ' error' : '');
+  }
+  function setInputError(id, isError) {
+    const el = document.getElementById(id);
+    el.classList.toggle('error', isError);
+  }
+
+  function validateCard() {
+    const v = document.getElementById('f-card').value.trim();
+    if (!v) { setHint('h-card', '請填寫卡號', true); setInputError('f-card', true); return false; }
+    const ok = /^\d{10}$/.test(v);
+    setHint('h-card', !ok ? '格式：10 碼數字' : '', !ok);
+    setInputError('f-card', !ok);
+    return ok;
+  }
+
+  /* ── Auto-generate 編號 ── */
+  function genId() {
+    const now = new Date();
+    const yy  = String(now.getFullYear()).slice(2);
+    const mm  = String(now.getMonth() + 1).padStart(2, '0');
+    const seq = String(Math.floor(Math.random() * 9000) + 1000);
+    return yy + mm + seq;
+  }
+
+  function validateId() {
+    const v = document.getElementById('f-id').value.trim();
+    if (!v) { setHint('h-id', '', false); setInputError('f-id', false); return true; }
+    const ok = /^[A-Za-z0-9]{2,20}$/.test(v);
+    setHint('h-id', !ok ? '格式：英數字，2～20 碼' : '', !ok);
+    setInputError('f-id', !ok);
+    return ok;
+  }
+
+  function updatePreview() {
+    const n = document.getElementById('f-name').value.trim();
+    setHint('h-name', n.length > 0 && n.length < 2 ? '請輸入至少 2 個字' : '', n.length > 0 && n.length < 2);
+    setInputError('f-name', n.length > 0 && n.length < 2);
+  }
+
+  /* ── Birthday / Age ── */
+  function calcAge(dateStr) {
+    const today = new Date();
+    const birth = new Date(dateStr);
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+    return age;
+  }
+
+  function onBirthdayChange() {
+    const bday = document.getElementById('f-birthday').value;
+    const badge = document.getElementById('age-badge');
+    const hint  = document.getElementById('h-birthday');
+    if (!bday) { badge.style.display = 'none'; hint.textContent = ''; return; }
+    const age = calcAge(bday);
+    if (age < 0 || age > 120) {
+      badge.style.display = 'none';
+      hint.textContent = '請填寫有效日期';
+      hint.className = 'hint error';
+      return;
+    }
+    badge.style.display = '';
+    badge.textContent = age + ' 歲';
+    hint.textContent = '';
+    hint.className = 'hint';
+  }
+
+  /* ── BMI ── */
+  function calcBMI() {
+    const h = parseFloat(document.getElementById('f-height').value);
+    const w = parseFloat(document.getElementById('f-weight').value);
+    const valEl   = document.getElementById('bmi-val');
+    const labelEl = document.getElementById('bmi-label');
+    const descEl  = document.getElementById('bmi-desc');
+
+    if (!h || !w || h < 50 || w < 1) {
+      valEl.textContent = '—';
+      labelEl.textContent = '請先填寫身高與體重';
+      labelEl.style.color = '#a8a29e';
+      descEl.textContent = '';
+      return;
+    }
+    const bmi = w / ((h / 100) ** 2);
+    valEl.textContent = bmi.toFixed(1);
+
+    let label, color, desc;
+    if      (bmi < 18.5) { label='體重過輕'; color='#3b82f6'; desc='建議增加營養攝取與肌力訓練'; }
+    else if (bmi < 24)   { label='正常範圍'; color='#22c55e'; desc='體重維持良好，繼續保持'; }
+    else if (bmi < 27)   { label='過重';     color='#f59e0b'; desc='建議適度控制飲食與增加運動量'; }
+    else if (bmi < 30)   { label='輕度肥胖'; color='#ef4444'; desc='建議諮詢體重管理方案'; }
+    else                 { label='中重度肥胖'; color='#dc2626'; desc='訓練前建議先行醫療評估'; }
+
+    labelEl.textContent = label;
+    labelEl.style.color = color;
+    descEl.textContent  = desc;
+  }
+
+  /* ── Step navigation ── */
+  function goStep(n) {
+    [1,2,3].forEach(i => {
+      document.getElementById('step-'+i).style.display = i===n ? '' : 'none';
+      const dot = document.getElementById('sdot-'+i);
+      dot.classList.toggle('active', i===n);
+      dot.classList.toggle('done', i<n);
+      if (i < n) dot.querySelector('.step-circle').textContent = '✓';
+      else if (i >= n) dot.querySelector('.step-circle').textContent = i;
+    });
+  }
+
+  function goStep2() {
+    const name = document.getElementById('f-name').value.trim();
+
+    if (name.length < 2)  { showToast('⚠️','請填寫姓名（至少 2 字）'); return; }
+    if (!validateCard())  { showToast('⚠️','卡號格式不正確'); return; }
+    if (!validateId())    { showToast('⚠️','編號格式不正確'); return; }
+
+    // 若未填編號，自動產生
+    if (!document.getElementById('f-id').value.trim()) {
+      document.getElementById('f-id').value = genId();
+    }
+
+    goStep(2);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goStep3() {
+    const bday = document.getElementById('f-birthday').value;
+    const h    = parseFloat(document.getElementById('f-height').value);
+    const w    = parseFloat(document.getElementById('f-weight').value);
+
+    if (!bday || calcAge(bday) < 1 || calcAge(bday) > 120) { showToast('⚠️','請填寫有效的生日'); return; }
+    if (isNaN(h) || h < 50  || h > 250) { showToast('⚠️','請填寫有效的身高'); return; }
+    if (isNaN(w) || w < 1   || w > 300) { showToast('⚠️','請填寫有效的體重'); return; }
+
+    buildReview();
+    goStep(3);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ── Build review table ── */
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildReview() {
+    const gMap = { M:'男性', F:'女性', X:'不指定' };
+    const bmiEl = document.getElementById('bmi-val').textContent;
+    const rows = [
+      ['姓名',     document.getElementById('f-name').value],
+      ['卡號',     document.getElementById('f-card').value],
+      ['編號',     document.getElementById('f-id').value],
+      ['性別',     gMap[gender]],
+      ['生日',  document.getElementById('f-birthday').value],
+      ['年齡',  (() => { const b = document.getElementById('f-birthday').value; return b ? calcAge(b) + ' 歲' : '—'; })()],
+      ['身高',     document.getElementById('f-height').value + ' cm'],
+      ['體重',     document.getElementById('f-weight').value + ' kg'],
+      ['BMI',      bmiEl !== '—' ? bmiEl : '—'],
+      ['備註',     document.getElementById('f-note').value || '—'],
+    ];
+
+    const t = document.getElementById('review-table');
+    t.innerHTML = rows.map(r => `
+      <tr style="border-bottom:1px solid #f5f5f4">
+        <td style="padding:10px 0;font-weight:600;color:#44403c;width:120px">${escapeHtml(r[0])}</td>
+        <td style="padding:10px 0;color:#292524">${escapeHtml(r[1])}</td>
+      </tr>`).join('');
+  }
+
+  /* ── Submit ── */
+  async function submitForm() {
+    const btn = document.querySelector('[onclick="submitForm()"]');
+    btn.disabled = true;
+    btn.textContent = '送出中…';
+
+    const h   = parseFloat(document.getElementById('f-height').value);
+    const w   = parseFloat(document.getElementById('f-weight').value);
+    const bmi = (!isNaN(h) && !isNaN(w) && h > 0)
+      ? parseFloat((w / ((h / 100) ** 2)).toFixed(1))
+      : null;
+
+    const payload = {
+      user_no:    document.getElementById('f-id').value.trim(),
+      card_no:    document.getElementById('f-card').value.trim(),
+      name:       document.getElementById('f-name').value.trim(),
+      gender,
+      birthday:   document.getElementById('f-birthday').value,
+      height_cm:  h,
+      weight_kg:  w,
+      bmi,
+      note:       document.getElementById('f-note').value.trim() || null,
+    };
+
+    try {
+      const apiUrl = (() => {
+        try { return JSON.parse(localStorage.getItem('motiontrack_settings') || '{}').apiUrl || 'http://localhost:3001'; }
+        catch { return 'http://localhost:3001'; }
+      })();
+      const resp = await fetch(apiUrl + '/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        showToast('❌', data.error || '送出失敗');
+        return;
+      }
+      document.getElementById('confirm-card-id').textContent = data.card_no;
+      document.getElementById('overlay').classList.add('show');
+    } catch {
+      showToast('❌', '無法連線至伺服器，請確認 server 已啟動');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✓ 確認新增';
+    }
+  }
+
+  function addAnother() {
+    document.getElementById('overlay').classList.remove('show');
+    document.querySelectorAll('input[type=text],input[type=number],input[type=date],textarea,select')
+      .forEach(el => { el.value = ''; el.classList.remove('error'); });
+    document.getElementById('age-badge').style.display = 'none';
+    document.querySelectorAll('.hint').forEach(el => el.textContent = '');
+    document.getElementById('bmi-val').textContent = '—';
+    document.getElementById('bmi-label').textContent = '請先填寫身高與體重';
+    document.getElementById('bmi-label').style.color = '#a8a29e';
+    document.getElementById('bmi-desc').textContent = '';
+    gender = 'M';
+    document.querySelectorAll('.gender-card').forEach((c,i) => c.classList.toggle('selected', i===0));
+    document.querySelectorAll('input[type=radio]').forEach(r => { r.checked = r.value === 'M'; });
+    document.getElementById('f-id').value = genId();
+    goStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goList() {
+    location.href = '/MotionTrack-使用者設定.html#users';
+  }
+
+  /* ── Toast ── */
+  let toastTimer;
+  function showToast(icon, msg) {
+    clearTimeout(toastTimer);
+    document.getElementById('toast-icon').textContent = icon;
+    document.getElementById('toast-msg').textContent   = msg;
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+</script>
+
+</body>
+</html>
